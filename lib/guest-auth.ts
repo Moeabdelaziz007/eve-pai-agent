@@ -7,6 +7,7 @@ export const GUEST_SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 const GUEST_TOKEN_VERSION = "v1";
 const GUEST_ID_PATTERN = /^[a-z0-9-]{8,64}$/i;
 const TRUSTED_EXACT_HOSTS = new Set([
+  "pai.axiomid.app",
   "eve.axiomid.app",
   "axiomid.app",
   "www.axiomid.app",

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { MessageStreamEvent } from "eve/client";
+import { getOpenChatTurnId, isChatTurnSettledEvent } from "@/lib/chat/events";
 import {
   buildGuestViewer,
   createGuestSessionToken,
@@ -48,6 +50,12 @@ test("isolates ephemeral guest principals per IP and User-Agent when cookies are
 });
 
 test("enforces trusted origins for POST requests and permits same-origin GET streams", () => {
+  const paiOriginPost = new Request("https://pai.axiomid.app/eve/v1/session", {
+    headers: { host: "pai.axiomid.app", origin: "https://pai.axiomid.app" },
+    method: "POST",
+  });
+  assert.equal(isAllowedOpenOrigin(paiOriginPost), true);
+
   const trustedPost = new Request("https://eve.axiomid.app/eve/v1/session", {
     headers: { host: "eve.axiomid.app", origin: "https://eve.axiomid.app" },
     method: "POST",
@@ -118,5 +126,29 @@ test("allows explicit operator opt-out via EVE_OPEN_ACCESS=false", () => {
     } else {
       process.env.EVE_OPEN_ACCESS = prev;
     }
+  }
+});
+
+test("settles open turns on turn.completed, turn.failed, turn.cancelled and session boundaries", () => {
+  const meta = { at: "2026-12-15T21:00:00.000Z", id: "evt_1" };
+  const started: MessageStreamEvent = {
+    type: "turn.started",
+    data: { sequence: 1, turnId: "t1" },
+    meta,
+  };
+  assert.equal(getOpenChatTurnId([started]), "t1");
+
+  const settlingEvents: readonly MessageStreamEvent[] = [
+    { type: "turn.completed", data: { sequence: 2, turnId: "t1" }, meta },
+    { type: "turn.failed", data: { code: "ERR", message: "boom", sequence: 2, turnId: "t1" }, meta },
+    { type: "turn.cancelled", data: { sequence: 2, turnId: "t1" }, meta },
+    { type: "session.waiting", data: { continuationToken: "tok", wait: "next-user-message" }, meta },
+    { type: "session.completed", meta },
+    { type: "session.failed", data: { code: "ERR", message: "boom", sessionId: "s1" }, meta },
+  ];
+
+  for (const settled of settlingEvents) {
+    assert.equal(isChatTurnSettledEvent(settled), true);
+    assert.equal(getOpenChatTurnId([started, settled]), undefined);
   }
 });

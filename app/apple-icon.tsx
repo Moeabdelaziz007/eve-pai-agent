@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { EveImageMark } from "./_components/eve-image-mark";
+import { PaiAgentMark } from "./_components/pai-agent-mark";
 
 export const size = {
   width: 180,
@@ -14,14 +14,14 @@ export default function AppleIcon() {
       <div
         style={{
           alignItems: "center",
-          background: "#050505",
+          background: "#070b14",
           display: "flex",
           height: "100%",
           justifyContent: "center",
           width: "100%",
         }}
       >
-        <EveImageMark size={122} />
+        <PaiAgentMark size={136} />
       </div>
     ),
     size,

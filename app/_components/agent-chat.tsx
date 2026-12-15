@@ -27,7 +27,7 @@ import {
 import { AgentMessage } from "@/components/chat/message";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { isChatTurnSettledEvent } from "@/lib/chat/events";
+import { getOpenChatTurnId, isChatTurnSettledEvent } from "@/lib/chat/events";
 import { getChatMessageLengthError } from "@/lib/chat/limits";
 import {
   appendClientChatEvents,
@@ -91,20 +91,6 @@ function reduceEventsToMessageData(
   }
 
   return data;
-}
-
-function getOpenChatTurnId(events: readonly MessageStreamEvent[]) {
-  let turnId: string | undefined;
-
-  for (const event of events) {
-    if (event.type === "turn.started") {
-      turnId = event.data.turnId;
-    } else if (isChatTurnSettledEvent(event)) {
-      turnId = undefined;
-    }
-  }
-
-  return turnId;
 }
 
 function isAbortError(error: unknown) {
@@ -302,10 +288,12 @@ export function AgentChatSession({
       } catch (error) {
         setClientError(error instanceof Error ? error.message : "Failed to save chat.");
       } finally {
+        clearLocalPendingUserMessage();
         stopFinalizingTurn();
       }
     },
     [
+      clearLocalPendingUserMessage,
       clearTurnState,
       onActiveChatUpdated,
       onPendingUserMessageSettled,
@@ -446,10 +434,14 @@ export function AgentChatSession({
     () => Boolean(getOpenChatTurnId(displayEvents)),
     [displayEvents],
   );
+  const isActivelyStreaming =
+    agent.status === "submitted" ||
+    agent.status === "streaming" ||
+    isResuming;
   const isBusy =
     hasUnconfirmedLocalPendingUserMessage ||
-    agent.status === "submitted" ||
-    hasOpenDisplayTurn;
+    isActivelyStreaming ||
+    (hasOpenDisplayTurn && agent.status !== "ready" && agent.status !== "error");
   const isTurnBlocked = isBusy || isFinalizingTurn;
   const pendingMessage = pendingUserMessage
     ? createPendingUserMessage(displayChatId, pendingUserMessage)
@@ -1217,7 +1209,7 @@ function ThinkingMessage({ isVisible }: { readonly isVisible: boolean }) {
 }
 
 function SessionHeader() {
-  return <div className="h-12 shrink-0" />;
+  return null;
 }
 
 function BlankChatBody() {
@@ -1227,15 +1219,10 @@ function BlankChatBody() {
 export function EmptyChatBody({ composer }: { readonly composer?: ReactNode }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col pt-14 md:pt-8">
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        <div className="w-full max-w-2xl space-y-8 sm:space-y-10 md:space-y-12">
-          <h1 className="flex justify-center">
-            <img
-              alt="eve"
-              className="size-16 select-none invert sm:size-20 md:size-24 dark:invert-0"
-              draggable={false}
-              src="/eve.svg"
-            />
+      <div className="flex min-h-0 flex-1 items-center justify-center px-4">
+        <div className="w-full max-w-2xl space-y-6 sm:space-y-8">
+          <h1 className="text-center text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            PAI Agent
           </h1>
           {composer}
         </div>
