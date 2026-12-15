@@ -341,7 +341,7 @@ export function AgentChatShell({
   return (
     <ChatShellProvider value={contextValue}>
       <SidebarCookieScript />
-      <div className="flex h-dvh overflow-hidden bg-background text-foreground">
+      <div className="flex h-full min-h-0 w-full overflow-hidden bg-background text-foreground">
         <div
           data-desktop-sidebar
           className={cn(
@@ -398,10 +398,11 @@ export function AgentChatShell({
             <ChatSidebar
               activeChatId={activeChatId}
               chats={history}
-              className="w-[84vw] max-w-80"
+              className="w-[84vw] max-w-80 shadow-2xl"
               hasMoreChats={Boolean(nextCursor)}
               isLoadingChats={historyLoading}
               isLoadingMore={loadingMore}
+              onCloseMobile={() => setMobileSidebarOpen(false)}
               onDeleteChat={handleDeleteChat}
               onLoadMoreChats={loadMoreChats}
               onNavigate={handleSidebarNavigate}

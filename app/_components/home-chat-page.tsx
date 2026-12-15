@@ -1,5 +1,6 @@
 "use client";
 
+import { SparklesIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -7,6 +8,7 @@ import {
   ErrorToast,
 } from "@/app/_components/agent-chat";
 import { useChatShell } from "@/app/_components/chat-shell-context";
+import { PaiAgentMark } from "@/app/_components/pai-agent-mark";
 import { ChatComposer } from "@/components/chat/composer";
 import { TemplateFooterLinks } from "@/components/chat/template-footer-links";
 import { getChatMessageLengthError } from "@/lib/chat/limits";
@@ -15,6 +17,25 @@ import {
   writePendingChatMessage,
 } from "@/lib/chat/provisional-chat";
 import type { SetupStatus } from "@/lib/chat/types";
+
+const STARTER_PROMPTS = [
+  {
+    label: "What can AxiomID & AuraOS do?",
+    prompt: "Explain what AxiomID and AuraOS can do for Pi Pioneers and AI agents.",
+  },
+  {
+    label: "اشرح لي منظومة PAI Universe",
+    prompt: "اشرح لي منظومة PAI Universe ووكيل PAI باختصار وبالعربية.",
+  },
+  {
+    label: "How does PiVerify KYA work?",
+    prompt: "How does PiVerify KYA verification and did:axiom:pi identity work?",
+  },
+  {
+    label: "كيف أستخدم AI Camera وMCP؟",
+    prompt: "كيف أستخدم كاميرا الذكاء الاصطناعي camera.axiomid.app وبوابة PAI MCP؟",
+  },
+] as const;
 
 export function HomeChatPage() {
   const {
@@ -131,7 +152,11 @@ export function HomeChatPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col pt-14 md:pt-8">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto pt-12 md:pt-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.1),transparent_55%)]"
+      />
       {toastError ? (
         <ErrorToast
           message={toastError}
@@ -139,17 +164,31 @@ export function HomeChatPage() {
         />
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-col justify-between px-4 pt-8 pb-4 sm:px-6 sm:pb-6">
-        <div className="flex min-h-0 flex-1 items-center justify-center pb-20 sm:pb-[12vh]">
-          <div className="w-full max-w-2xl space-y-5 sm:space-y-7 md:space-y-8">
-            <h1 className="flex justify-center">
-              <img
-                alt="eve"
-                className="size-16 select-none invert sm:size-20 md:size-24 dark:invert-0"
-                draggable={false}
-                src="/eve.svg"
-              />
-            </h1>
+      <div className="flex min-h-0 flex-1 flex-col justify-between px-3 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-8 sm:pb-6">
+        <div className="flex min-h-0 flex-1 items-center justify-center py-4 sm:py-8">
+          <div className="w-full max-w-2xl space-y-5 sm:space-y-7">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <div className="relative">
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-sky-500/30 via-indigo-500/25 to-emerald-400/25 blur-xl"
+                />
+                <PaiAgentMark className="relative shadow-lg" size={64} />
+              </div>
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/25 bg-sky-500/10 px-3 py-0.5 font-mono text-[11px] font-medium text-sky-600 dark:text-sky-300">
+                  <SparklesIcon className="size-3" />
+                  <span>pai.axiomid.app · Free · No login</span>
+                </div>
+                <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                  PAI Agent
+                </h1>
+                <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  Your sovereign AI assistant for PAI Universe, AxiomID, and Pi Network. Ask anything in Arabic, English, Chinese, or Hindi.
+                </p>
+              </div>
+            </div>
+
             <ChatComposer
               autoFocus
               disabled={composerDisabled}
@@ -159,9 +198,25 @@ export function HomeChatPage() {
               onChange={setDraft}
               onStop={() => {}}
               onSubmit={handleSubmit}
-              placeholder="Ask anything..."
+              placeholder="Message PAI Agent..."
               value={draft}
             />
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {STARTER_PROMPTS.map((item) => (
+                <button
+                  key={item.label}
+                  className="group flex min-h-10 items-center justify-between gap-2 rounded-xl border border-border/75 bg-card/70 px-3.5 py-2.5 text-left text-xs font-medium text-foreground/85 transition-all hover:border-sky-500/40 hover:bg-card hover:text-foreground active:scale-[0.99] disabled:opacity-50"
+                  dir="auto"
+                  disabled={composerDisabled || submitting}
+                  onClick={() => handleSubmit(item.prompt)}
+                  type="button"
+                >
+                  <span className="line-clamp-1">{item.label}</span>
+                  <SparklesIcon className="size-3.5 shrink-0 text-sky-500/70 transition-transform group-hover:scale-110" />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <TemplateFooterLinks />

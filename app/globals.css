@@ -33,64 +33,66 @@
 :root,
 .light {
   color-scheme: light;
-  /* Soft neutral page with white elevated surfaces so cards/composer pop. */
-  --background: oklch(0.971 0 0);
-  --foreground: oklch(0.16 0 0);
+  --background: oklch(0.978 0.004 260);
+  --foreground: oklch(0.16 0.015 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0 0);
+  --card-foreground: oklch(0.16 0.015 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0 0);
-  --primary: oklch(0.19 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.94 0 0);
-  --secondary-foreground: oklch(0.19 0 0);
-  --muted: oklch(0.94 0 0);
-  --muted-foreground: oklch(0.6 0 0);
-  --accent: oklch(0.94 0 0);
-  --accent-foreground: oklch(0.19 0 0);
+  --popover-foreground: oklch(0.16 0.015 260);
+  --primary: oklch(0.55 0.19 245);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.945 0.008 260);
+  --secondary-foreground: oklch(0.2 0.015 260);
+  --muted: oklch(0.945 0.008 260);
+  --muted-foreground: oklch(0.52 0.015 260);
+  --accent: oklch(0.94 0.015 250);
+  --accent-foreground: oklch(0.2 0.02 255);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.916 0 0);
-  --input: oklch(0.916 0 0);
-  --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
+  --border: oklch(0.905 0.01 260);
+  --input: oklch(0.905 0.01 260);
+  --ring: oklch(0.6 0.16 245);
+  --radius: 0.75rem;
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #070b14;
+  --foreground: #f4f7fb;
+  --card: #0e1424;
+  --card-foreground: #f4f7fb;
+  --popover: #11182b;
+  --popover-foreground: #f4f7fb;
+  --primary: #38bdf8;
+  --primary-foreground: #050a14;
+  --secondary: #151e34;
+  --secondary-foreground: #eef2ff;
+  --muted: #141c30;
+  --muted-foreground: #94a3b8;
+  --accent: #19243d;
+  --accent-foreground: #f8fafc;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: rgba(148, 163, 184, 0.16);
+  --input: rgba(148, 163, 184, 0.2);
+  --ring: #38bdf8;
 }
 
 * {
   border-color: var(--border);
 }
 
-html {
+html,
+body {
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
-  min-height: 100%;
   margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
 }
 
 code,

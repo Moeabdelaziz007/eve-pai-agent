@@ -1,5 +1,6 @@
 "use client";
 
+import { PlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -15,7 +16,9 @@ import {
   type ChatRouteSyncDetail,
 } from "@/app/_components/agent-chat-events";
 import { useChatShell } from "@/app/_components/chat-shell-context";
+import { PaiAgentMark } from "@/app/_components/pai-agent-mark";
 import { ChatComposer } from "@/components/chat/composer";
+import { Button } from "@/components/ui/button";
 import {
   clearPendingChatMessage,
   isProvisionalChatId,
@@ -383,6 +386,45 @@ export function SessionChatPage({
         />
       ) : null}
 
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background/85 px-12 backdrop-blur-md md:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <PaiAgentMark className="shrink-0" size={22} />
+          <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+            PAI Agent
+          </span>
+          <span
+            className={
+              controllerStatus.isBusy
+                ? "inline-flex items-center gap-1 rounded-full border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-sky-600 dark:text-sky-300"
+                : "inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-600 dark:text-emerald-300"
+            }
+          >
+            <span
+              className={
+                controllerStatus.isBusy
+                  ? "size-1.5 animate-pulse rounded-full bg-sky-400"
+                  : "size-1.5 rounded-full bg-emerald-400"
+              }
+            />
+            {controllerStatus.isBusy ? "Thinking" : "Ready"}
+          </span>
+        </div>
+        <Button
+          aria-label="New chat"
+          className="h-8 gap-1 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => {
+            setActiveChatId(null);
+            router.push("/", { scroll: false });
+          }}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
+          <PlusIcon className="size-3.5" />
+          <span className="hidden sm:inline">New chat</span>
+        </Button>
+      </header>
+
       <AgentChatSession
         activeChat={activeChat}
         chatId={chatId}
@@ -393,8 +435,8 @@ export function SessionChatPage({
         pendingUserMessage={pendingUserMessage}
       />
 
-      <div className="shrink-0 pb-4 sm:pb-6">
-        <div className="mx-auto w-full max-w-2xl px-4 sm:px-6">
+      <div className="shrink-0 border-t border-border/50 bg-background/90 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:border-t-0 sm:bg-transparent sm:pt-0 sm:pb-5">
+        <div className="mx-auto w-full max-w-2xl px-3 sm:px-6">
           <ChatComposer
             disabled={composerDisabled}
             disabledReason={composerDisabledReason}
@@ -404,7 +446,7 @@ export function SessionChatPage({
             onChange={setDraft}
             onStop={handleComposerStop}
             onSubmit={handleComposerSubmit}
-            placeholder="Ask anything..."
+            placeholder="Message PAI Agent..."
             value={draft}
           />
         </div>
@@ -418,14 +460,7 @@ export function SessionChatPage({
 }
 
 function getSessionInstanceKey(chatId: string, activeChat: ActiveChat | null) {
-  if (!activeChat) {
-    return `${chatId}:loading`;
-  }
-
-  const sessionId = activeChat.session?.sessionId ?? "new";
-  const streamIndex = activeChat.session?.streamIndex ?? 0;
-
-  return `${chatId}:${sessionId}:${streamIndex}:${activeChat.events.length}`;
+  return activeChat ? `${chatId}:ready` : `${chatId}:loading`;
 }
 
 function getRestorablePendingUserMessage(
@@ -475,7 +510,7 @@ function getSessionComposerDisabledReason({
   }
 
   if (controllerStatus.isBusy) {
-    return "eve is responding.";
+    return "PAI Agent is responding.";
   }
 
   return undefined;

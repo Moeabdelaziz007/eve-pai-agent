@@ -10,6 +10,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   CheckIcon,
+  CopyIcon,
   ExternalLinkIcon,
   FileIcon,
   ImageIcon,
@@ -18,6 +19,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { PaiAgentMark } from "@/app/_components/pai-agent-mark";
 import { Markdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -48,6 +50,22 @@ export function AgentMessage({
     -1,
   );
   const isUser = message.role === "user";
+  const [copied, setCopied] = useState(false);
+  const plainAssistantText = !isUser
+    ? message.parts
+        .filter((part) => part.type === "text")
+        .map((part) => part.text)
+        .join("\n\n")
+        .trim()
+    : "";
+
+  const handleCopy = () => {
+    if (!plainAssistantText) return;
+    void navigator.clipboard?.writeText(plainAssistantText).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    }).catch(() => {});
+  };
 
   return (
     <article
@@ -57,23 +75,52 @@ export function AgentMessage({
         message.metadata?.optimistic ? "opacity-90" : undefined,
       )}
     >
-      <div
-        className={cn(
-          "min-w-0",
-          isUser
-            ? "max-w-[85%] rounded-[18px] border border-border/40 bg-muted/70 px-3 py-1.5 text-[15px] leading-6 text-foreground shadow-sm"
-            : "w-full max-w-none text-sm leading-relaxed text-foreground",
-        )}
-      >
-        <AgentMessageParts
-          canRespond={canRespond}
-          isUser={isUser}
-          lastTextIndex={lastTextIndex}
-          onInputResponses={onInputResponses}
-          parts={message.parts}
-          showCaret={isStreaming && message.role === "assistant"}
-        />
-      </div>
+      {isUser ? (
+        <div
+          className="min-w-0 max-w-[88%] rounded-2xl rounded-br-md border border-sky-500/25 bg-sky-500/12 px-3.5 py-2 text-[15px] leading-6 text-foreground shadow-sm sm:max-w-[80%]"
+          dir="auto"
+        >
+          <AgentMessageParts
+            canRespond={canRespond}
+            isUser={isUser}
+            lastTextIndex={lastTextIndex}
+            onInputResponses={onInputResponses}
+            parts={message.parts}
+            showCaret={false}
+          />
+        </div>
+      ) : (
+        <div className="flex w-full min-w-0 items-start gap-2.5 sm:gap-3">
+          <PaiAgentMark className="mt-0.5 shrink-0 shadow-sm" size={24} />
+          <div className="min-w-0 flex-1 overflow-x-auto text-sm leading-relaxed text-foreground" dir="auto">
+            <AgentMessageParts
+              canRespond={canRespond}
+              isUser={false}
+              lastTextIndex={lastTextIndex}
+              onInputResponses={onInputResponses}
+              parts={message.parts}
+              showCaret={isStreaming && message.role === "assistant"}
+            />
+            {!isStreaming && plainAssistantText ? (
+              <div className="mt-1.5 flex items-center px-3 opacity-80 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                <button
+                  aria-label={copied ? "Copied reply" : "Copy reply"}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
+                  onClick={handleCopy}
+                  type="button"
+                >
+                  {copied ? (
+                    <CheckIcon className="size-3 text-emerald-500" />
+                  ) : (
+                    <CopyIcon className="size-3" />
+                  )}
+                  <span>{copied ? "Copied" : "Copy"}</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
     </article>
   );
 }

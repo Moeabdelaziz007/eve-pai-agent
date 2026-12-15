@@ -3,13 +3,16 @@
 import {
   ArrowRightIcon,
   EllipsisIcon,
+  ExternalLinkIcon,
+  MessageSquareIcon,
   PanelLeftIcon,
   PlusIcon,
-  SparklesIcon,
   Trash2Icon,
+  XIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { PaiAgentMark } from "@/app/_components/pai-agent-mark";
 import {
   AuthDisplayLoggedIn,
   AuthDisplayLoggedOut,
@@ -30,8 +33,8 @@ import {
 } from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
 
-const activeRowClass = "bg-muted/50 text-foreground hover:bg-muted/60";
-const inactiveRowClass = "text-muted-foreground hover:bg-muted/50 hover:text-foreground";
+const activeRowClass = "bg-sky-500/12 text-foreground ring-1 ring-inset ring-sky-500/25 hover:bg-sky-500/16";
+const inactiveRowClass = "text-muted-foreground hover:bg-muted/60 hover:text-foreground";
 
 export function ChatSidebar({
   activeChatId,
@@ -40,6 +43,7 @@ export function ChatSidebar({
   hasMoreChats = false,
   isLoadingChats = false,
   isLoadingMore = false,
+  onCloseMobile,
   onDeleteChat,
   onLoadMoreChats,
   onNavigate,
@@ -55,6 +59,7 @@ export function ChatSidebar({
   readonly hasMoreChats?: boolean;
   readonly isLoadingChats?: boolean;
   readonly isLoadingMore?: boolean;
+  readonly onCloseMobile?: () => void;
   readonly onDeleteChat: (chatId: string) => void | Promise<void>;
   readonly onLoadMoreChats?: () => void | Promise<void>;
   readonly onNavigate?: (chatId?: string | null) => void;
@@ -92,27 +97,35 @@ export function ChatSidebar({
   return (
     <aside
       className={cn(
-        "flex h-full w-64 shrink-0 flex-col border-r border-border bg-background",
+        "flex h-full w-64 shrink-0 flex-col border-r border-border bg-card/80 backdrop-blur-xl",
         className,
       )}
     >
-      <div className="flex flex-col gap-1 px-2 pt-2 pb-2">
-        <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 px-3 pt-3 pb-2">
+        <div className="flex items-center justify-between gap-2">
           <button
-            aria-label="New session"
-            className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            aria-label="PAI Agent Home"
+            className="flex min-w-0 items-center gap-2.5 rounded-xl px-1.5 py-1 text-left transition-colors hover:bg-muted/60"
             onClick={() => {
               onNewChat();
               onNavigate?.(null);
             }}
             type="button"
           >
-            <SparklesIcon className="size-4 text-foreground" />
+            <PaiAgentMark className="shrink-0 shadow-sm" size={28} />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold tracking-tight text-foreground">
+                PAI Agent
+              </div>
+              <div className="truncate font-mono text-[10px] text-muted-foreground">
+                pai.axiomid.app
+              </div>
+            </div>
           </button>
           {onToggleSidebar ? (
             <Button
               aria-label="Close sidebar"
-              className="text-muted-foreground/55 hover:text-muted-foreground"
+              className="text-muted-foreground hover:text-foreground"
               onClick={onToggleSidebar}
               size="icon-sm"
               type="button"
@@ -120,12 +133,25 @@ export function ChatSidebar({
             >
               <PanelLeftIcon className="size-4" />
             </Button>
+          ) : onCloseMobile ? (
+            <Button
+              aria-label="Close menu"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={onCloseMobile}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <XIcon className="size-4" />
+            </Button>
           ) : null}
         </div>
         <button
           className={cn(
-            "flex h-8 items-center gap-2 rounded-md px-2 text-left text-sm transition-colors",
-            newSessionActive ? activeRowClass : inactiveRowClass,
+            "flex h-9 items-center gap-2 rounded-xl border border-border/80 px-3 text-left text-sm font-medium transition-colors",
+            newSessionActive
+              ? "bg-gradient-to-r from-sky-500/15 to-indigo-500/15 text-foreground border-sky-500/35"
+              : "bg-background/60 text-foreground hover:bg-muted/70",
           )}
           onClick={() => {
             onNewChat();
@@ -133,30 +159,34 @@ export function ChatSidebar({
           }}
           type="button"
         >
-          <PlusIcon className="size-4" />
-          New session
+          <PlusIcon className="size-4 text-sky-500" />
+          <span>New chat</span>
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 py-2">
+      <div className="flex-1 overflow-y-auto px-2.5 py-2">
         {chats.length ? (
-          <div>
+          <div className="space-y-0.5">
+            <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
+              Recent chats
+            </p>
             {chats.map((chat) => {
               const active = activeChatId === chat.id;
 
               return (
                 <div
                   className={cn(
-                    "group/session relative mb-0.5 rounded-md transition-colors hover:bg-muted/50 hover:text-foreground",
+                    "group/session relative rounded-xl transition-colors",
                     active ? activeRowClass : inactiveRowClass,
                   )}
                   key={chat.id}
                 >
                   <Link
-                    className="flex h-8 min-w-0 items-center px-2 pr-8 text-sm"
+                    className="flex h-9 min-w-0 items-center gap-2 px-2.5 pr-8 text-sm"
                     href={`/chat/${chat.id}`}
                     onClick={() => onNavigate?.(chat.id)}
                   >
+                    <MessageSquareIcon className="size-3.5 shrink-0 opacity-60" />
                     <span className="block truncate">{chat.title}</span>
                     <span className="sr-only">Updated {formatHistoryTime(chat.updatedAt)}</span>
                   </Link>
@@ -164,7 +194,7 @@ export function ChatSidebar({
                     <DropdownMenuTrigger asChild>
                       <Button
                         aria-label="Chat actions"
-                        className="absolute top-1/2 right-1 -translate-y-1/2 opacity-0 transition-opacity hover:bg-muted group-hover/session:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+                        className="absolute top-1/2 right-1 -translate-y-1/2 opacity-75 transition-opacity hover:bg-muted sm:opacity-0 sm:group-hover/session:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
                         size="icon-xs"
                         type="button"
                         variant="ghost"
@@ -189,6 +219,10 @@ export function ChatSidebar({
               );
             })}
           </div>
+        ) : !isLoadingChats ? (
+          <p className="px-2.5 py-3 text-xs text-muted-foreground/70">
+            Your conversations stay private in this browser.
+          </p>
         ) : null}
         {hasMoreChats ? (
           <div ref={sentinelRef} className="px-2 py-2">
@@ -207,7 +241,16 @@ export function ChatSidebar({
         ) : null}
       </div>
 
-      <div className="border-t border-border px-2 py-3">
+      <div className="space-y-2 border-t border-border px-2.5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <a
+          className="flex h-8 items-center justify-between rounded-lg border border-border/60 bg-background/50 px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          href="https://www.axiomid.app"
+          rel="noreferrer"
+          target="_blank"
+        >
+          <span>Open AuraOS</span>
+          <ExternalLinkIcon className="size-3.5" />
+        </a>
         {viewer ||
         setupStatus.authMode === "open" ||
         setupStatus.authMode === "local-dev" ? (

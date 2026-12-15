@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
@@ -8,9 +8,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-const title = "Eve — PAI Universe AI Assistant";
+const title = "PAI Agent — PAI Universe Sovereign AI";
 const description =
-  "Sovereign AI Assistant for PAI Universe, AxiomID, and Pi Network — ready to chat with no login required.";
+  "Sovereign AI Agent for PAI Universe, AxiomID, and Pi Network on pai.axiomid.app — fast, free, mobile-ready, no login required.";
 const ogImage = {
   alt: title,
   height: 630,
@@ -25,7 +25,7 @@ function resolveMetadataBase() {
     process.env.VERCEL_URL;
 
   if (!configuredUrl) {
-    return new URL("http://localhost:3000");
+    return new URL("https://pai.axiomid.app");
   }
 
   return new URL(configuredUrl.startsWith("http") ? configuredUrl : `https://${configuredUrl}`);
@@ -41,11 +41,25 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#070b14" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f8fc" },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
   title,
   description,
-  applicationName: title,
+  applicationName: "PAI Agent",
+  alternates: {
+    canonical: "https://pai.axiomid.app",
+  },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     shortcut: ["/icon.svg"],
@@ -55,8 +69,9 @@ export const metadata: Metadata = {
     title,
     description,
     images: [ogImage],
-    siteName: title,
+    siteName: "PAI Agent",
     type: "website",
+    url: "https://pai.axiomid.app",
   },
   twitter: {
     card: "summary_large_image",
