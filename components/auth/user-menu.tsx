@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronsUpDownIcon, Loader2Icon, LogOutIcon } from "lucide-react";
+import { ChevronsUpDownIcon, Loader2Icon, LogOutIcon, SparklesIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { VercelIcon } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,16 +24,16 @@ export function UserMenu({
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
-  if (authMode === "local-dev") {
+  if (authMode === "local-dev" || authMode === "open") {
     return (
       <div className="flex w-full items-center gap-2 rounded-md px-2 py-1.5">
         <UserAvatar viewer={viewer} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xs font-medium text-foreground">
-            Local development
+            {authMode === "open" ? viewer.name || "Pioneer" : "Local development"}
           </span>
           <span className="block truncate text-[11px] text-muted-foreground">
-            Browser storage
+            {authMode === "open" ? "No login · Browser storage" : "Browser storage"}
           </span>
         </span>
       </div>
@@ -122,7 +121,7 @@ function UserAvatar({ viewer }: { readonly viewer: Viewer }) {
 
   return (
     <span className="flex size-7 items-center justify-center rounded-md border border-border bg-background">
-      <VercelIcon className="size-3 text-muted-foreground" />
+      <SparklesIcon className="size-3.5 text-muted-foreground" />
     </span>
   );
 }

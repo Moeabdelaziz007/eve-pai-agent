@@ -1,5 +1,6 @@
 import type { SetupStatus } from "@/lib/chat/types";
 import { isDatabaseConfigured, isDatabaseSchemaReady } from "@/lib/db/client";
+import { isOpenAccessEnabled } from "@/lib/guest-auth";
 
 const PASSWORD_ENV_KEY = "EVE_CHAT_PASSWORD";
 const AUTH_ENV_KEYS = [
@@ -88,6 +89,20 @@ function createSetupStatus({
       databaseSchemaReady,
       missing: [],
       rateLimitReady,
+      storageMode: "browser",
+    };
+  }
+
+  if (isOpenAccessEnabled()) {
+    return {
+      appReady: true,
+      authMode: "open",
+      authReady: true,
+      databaseConfigured,
+      databaseReady,
+      databaseSchemaReady,
+      missing: [],
+      rateLimitReady: true,
       storageMode: "browser",
     };
   }
