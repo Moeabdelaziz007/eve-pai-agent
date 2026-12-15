@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { MessageStreamEvent } from "eve/client";
 import { getOpenChatTurnId, isChatTurnSettledEvent } from "@/lib/chat/events";
+import { PAI_MESSAGES } from "@/lib/i18n";
 import {
   buildGuestViewer,
   createGuestSessionToken,
@@ -151,4 +152,17 @@ test("settles open turns on turn.completed, turn.failed, turn.cancelled and sess
     assert.equal(isChatTurnSettledEvent(settled), true);
     assert.equal(getOpenChatTurnId([started, settled]), undefined);
   }
+});
+
+test("provides complete Arabic and English PAI Agent copy with zero Eve branding", () => {
+  const enKeys = Object.keys(PAI_MESSAGES.en).sort();
+  const arKeys = Object.keys(PAI_MESSAGES.ar).sort();
+  assert.deepEqual(arKeys, enKeys);
+  assert.equal(PAI_MESSAGES.en.brandName, "PAI Agent");
+  assert.equal(PAI_MESSAGES.ar.brandName, "وكيل PAI");
+  assert.equal(PAI_MESSAGES.ar.send, "إرسال");
+  assert.ok(PAI_MESSAGES.ar.starterPrompts.length >= 4);
+
+  const combined = JSON.stringify(PAI_MESSAGES);
+  assert.equal(/\beve\b/i.test(combined), false);
 });

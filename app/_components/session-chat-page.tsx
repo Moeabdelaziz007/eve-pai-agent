@@ -19,6 +19,7 @@ import { useChatShell } from "@/app/_components/chat-shell-context";
 import { PaiAgentMark } from "@/app/_components/pai-agent-mark";
 import { ChatComposer } from "@/components/chat/composer";
 import { Button } from "@/components/ui/button";
+import { LanguageToggle, useI18n } from "@/lib/i18n";
 import {
   clearPendingChatMessage,
   isProvisionalChatId,
@@ -38,6 +39,7 @@ export function SessionChatPage({
   readonly chatId: string;
   readonly children: ReactNode;
 }) {
+  const { messages } = useI18n();
   const { setActiveChatId, setupStatus, touchChat, viewer } = useChatShell();
   const [activeChat, setActiveChat] = useState<ActiveChat | null>(null);
   const [draft, setDraft] = useState("");
@@ -390,7 +392,7 @@ export function SessionChatPage({
         <div className="flex min-w-0 items-center gap-2">
           <PaiAgentMark className="shrink-0" size={22} />
           <span className="truncate text-sm font-semibold tracking-tight text-foreground">
-            PAI Agent
+            {messages.brandName}
           </span>
           <span
             className={
@@ -406,23 +408,26 @@ export function SessionChatPage({
                   : "size-1.5 rounded-full bg-emerald-400"
               }
             />
-            {controllerStatus.isBusy ? "Thinking" : "Ready"}
+            {controllerStatus.isBusy ? messages.thinking : messages.ready}
           </span>
         </div>
-        <Button
-          aria-label="New chat"
-          className="h-8 gap-1 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
-          onClick={() => {
-            setActiveChatId(null);
-            router.push("/", { scroll: false });
-          }}
-          size="sm"
-          type="button"
-          variant="ghost"
-        >
-          <PlusIcon className="size-3.5" />
-          <span className="hidden sm:inline">New chat</span>
-        </Button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <LanguageToggle />
+          <Button
+            aria-label={messages.newChat}
+            className="h-8 gap-1 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
+            onClick={() => {
+              setActiveChatId(null);
+              router.push("/", { scroll: false });
+            }}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            <PlusIcon className="size-3.5" />
+            <span className="hidden sm:inline">{messages.newChat}</span>
+          </Button>
+        </div>
       </header>
 
       <AgentChatSession
@@ -446,7 +451,7 @@ export function SessionChatPage({
             onChange={setDraft}
             onStop={handleComposerStop}
             onSubmit={handleComposerSubmit}
-            placeholder="Message PAI Agent..."
+            placeholder={messages.placeholder}
             value={draft}
           />
         </div>

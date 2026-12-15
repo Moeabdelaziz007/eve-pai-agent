@@ -6,17 +6,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AuthDisplayPreHydrationHead } from "@/components/auth/auth-display";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LanguageProvider } from "@/lib/i18n";
 import "./globals.css";
 
-const title = "PAI Agent — PAI Universe Sovereign AI";
+const title = "PAI Agent — PAI Universe Sovereign AI | وكيل PAI";
 const description =
-  "Sovereign AI Agent for PAI Universe, AxiomID, and Pi Network on pai.axiomid.app — fast, free, mobile-ready, no login required.";
-const ogImage = {
-  alt: title,
-  height: 630,
-  url: "/eve-chat-template-og.png",
-  width: 1200,
-};
+  "Sovereign AI Agent for PAI Universe, AxiomID, and Pi Network on pai.axiomid.app — Arabic & English, fast, free, mobile-ready, no login required.";
 
 function resolveMetadataBase() {
   const configuredUrl =
@@ -68,7 +63,6 @@ export const metadata: Metadata = {
   openGraph: {
     title,
     description,
-    images: [ogImage],
     siteName: "PAI Agent",
     type: "website",
     url: "https://pai.axiomid.app",
@@ -77,7 +71,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: [ogImage],
   },
 };
 
@@ -91,6 +84,12 @@ const themeScript = `
     root.classList.remove("dark", "light");
     root.classList.add(theme);
     root.style.colorScheme = theme;
+    const savedLang = window.localStorage.getItem("pai-agent:locale");
+    const lang = savedLang === "ar" || savedLang === "en"
+      ? savedLang
+      : (navigator.language && navigator.language.toLowerCase().startsWith("ar") ? "ar" : "en");
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
   } catch {
     const root = document.documentElement;
     root.classList.add("dark");
@@ -112,7 +111,9 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
       </head>
       <body className={`${geistSans.className} antialiased`}>
         <ThemeProvider>
-          <TooltipProvider>{children}</TooltipProvider>
+          <LanguageProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </LanguageProvider>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

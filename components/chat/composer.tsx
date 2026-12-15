@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getChatMessageLength, MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat/limits";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function ChatComposer({
@@ -28,7 +29,7 @@ export function ChatComposer({
   onChange,
   onStop,
   onSubmit,
-  placeholder = "Message PAI Agent...",
+  placeholder,
   value,
 }: {
   readonly autoFocus?: boolean;
@@ -46,6 +47,8 @@ export function ChatComposer({
   readonly placeholder?: string;
   readonly value: string;
 }) {
+  const { messages } = useI18n();
+  const resolvedPlaceholder = placeholder ?? messages.placeholder;
   const composerId = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const textareaDisabled = disabled || isPreparing;
@@ -66,7 +69,6 @@ export function ChatComposer({
       return;
     }
 
-    // Avoid popping the virtual keyboard unprompted on coarse touch devices
     if (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches) {
       return;
     }
@@ -115,7 +117,7 @@ export function ChatComposer({
       onSubmit={handleSubmit}
     >
       <label className="sr-only" htmlFor={composerId}>
-        Message PAI Agent
+        {resolvedPlaceholder}
       </label>
       <textarea
         autoFocus={autoFocus}
@@ -128,7 +130,7 @@ export function ChatComposer({
         maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         ref={textareaRef}
         rows={1}
         value={value}
@@ -137,7 +139,7 @@ export function ChatComposer({
         <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
           {footerStart ?? (
             <span className="hidden truncate text-[11px] text-muted-foreground/70 sm:inline">
-              Enter ↵ to send · Shift+Enter for new line
+              {messages.keyboardHint}
             </span>
           )}
           {isOverMaxLength ? (
@@ -149,7 +151,7 @@ export function ChatComposer({
         <div className="flex shrink-0 items-center">
           {isBusy ? (
             <Button
-              aria-label={isStopping ? "Stopping response" : "Stop response"}
+              aria-label={isStopping ? messages.stopping : messages.stop}
               className="h-9 cursor-pointer gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3.5 text-xs font-semibold text-rose-600 shadow-none transition-colors hover:bg-rose-500/25 dark:text-rose-300"
               data-chat-stop-button
               disabled={isStopping}
@@ -162,11 +164,11 @@ export function ChatComposer({
               ) : (
                 <SquareIcon className="size-3 fill-current" />
               )}
-              <span>{isStopping ? "Stopping" : "Stop"}</span>
+              <span>{isStopping ? messages.stopping : messages.stop}</span>
             </Button>
           ) : isPreparing ? (
             <Button
-              aria-label="Preparing chat"
+              aria-label={messages.sending}
               className="h-9 gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-3.5 text-xs font-semibold text-white opacity-85"
               data-chat-preparing-button
               disabled
@@ -174,11 +176,11 @@ export function ChatComposer({
               type="button"
             >
               <Loader2Icon className="size-3.5 animate-spin" />
-              <span>Sending</span>
+              <span>{messages.sending}</span>
             </Button>
           ) : (
             <Button
-              aria-label="Send message"
+              aria-label={messages.send}
               className={cn(
                 "h-9 cursor-pointer gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:pointer-events-auto",
                 canSend
@@ -190,7 +192,7 @@ export function ChatComposer({
               size="sm"
               type="submit"
             >
-              <span>Send</span>
+              <span>{messages.send}</span>
               <ArrowUpIcon className="size-3.5" />
             </Button>
           )}

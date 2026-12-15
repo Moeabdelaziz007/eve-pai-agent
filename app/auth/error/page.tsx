@@ -3,8 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 
-const SETUP_DOCS_URL =
-  "https://github.com/vercel-labs/eve-chat-template/blob/main/docs/setup-and-deploy.md";
+const SETUP_DOCS_URL = "https://docs.axiomid.app";
 const SIGN_IN_WITH_VERCEL_URL =
   "https://vercel.com/docs/sign-in-with-vercel/getting-started#prerequisites";
 const SIGN_IN_WITH_VERCEL_SCOPES_URL =

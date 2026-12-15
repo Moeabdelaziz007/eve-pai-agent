@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
 import type { AuthMode, Viewer } from "@/lib/chat/types";
+import { useI18n } from "@/lib/i18n";
 
 export function UserMenu({
   authMode,
@@ -21,6 +22,7 @@ export function UserMenu({
   readonly authMode: AuthMode;
   readonly viewer: Viewer;
 }) {
+  const { messages } = useI18n();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
@@ -30,10 +32,10 @@ export function UserMenu({
         <UserAvatar viewer={viewer} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xs font-medium text-foreground">
-            {authMode === "open" ? viewer.name || "Pioneer" : "Local development"}
+            {authMode === "open" ? messages.pioneerName : messages.localDev}
           </span>
           <span className="block truncate text-[11px] text-muted-foreground">
-            {authMode === "open" ? "No login · Browser storage" : "Browser storage"}
+            {authMode === "open" ? messages.noLoginStorage : messages.browserStorage}
           </span>
         </span>
       </div>
