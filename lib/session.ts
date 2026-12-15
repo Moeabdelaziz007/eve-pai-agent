@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import type { SetupStatus, Viewer } from "@/lib/chat/types";
+import { buildGuestViewer, getGuestIdFromHeaders } from "@/lib/guest-auth";
 import { getPasswordSessionFromHeaders } from "@/lib/password-auth";
 import { getSetupStatus } from "@/lib/setup";
 
@@ -22,6 +23,11 @@ export async function getServerViewer(setupStatus?: SetupStatus): Promise<Viewer
 
   if (status.authMode === "local-dev") {
     return PASSWORD_VIEWER;
+  }
+
+  if (status.authMode === "open") {
+    const guestId = getGuestIdFromHeaders(requestHeaders);
+    return buildGuestViewer(guestId);
   }
 
   if (status.authMode === "password") {

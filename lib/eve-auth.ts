@@ -1,7 +1,18 @@
-import type { AuthFn } from "eve/channels/auth";
+import { ForbiddenError, type AuthFn } from "eve/channels/auth";
 import { auth } from "@/lib/auth";
+import {
+  deriveEphemeralGuestId,
+  getClientIpFromHeaders,
+  getGuestIdFromHeaders,
+  isAllowedOpenOrigin,
+} from "@/lib/guest-auth";
 import { getPasswordSessionFromHeaders } from "@/lib/password-auth";
+import { enforceRateLimit, RateLimitError } from "@/lib/rate-limit";
 import { getSetupStatus } from "@/lib/setup";
+
+const OPEN_GUEST_SEND_LIMIT = 30;
+const OPEN_GUEST_WINDOW_SECONDS = 60 * 60;
+const NON_BILLABLE_CONTROL_SUFFIXES = ["/cancel", "/clear", "/compact", "/reset"];
 
 export const betterAuthEveAuth: AuthFn<Request> = async (request) => {
   const setupStatus = await getSetupStatus();
@@ -52,5 +63,59 @@ export const passwordEveAuth: AuthFn<Request> = async (request) => {
     principalId: "eve-chat-user",
     principalType: "user",
     subject: "eve-chat-user",
+  };
+};
+
+export const openGuestEveAuth: AuthFn<Request> = async (request) => {
+  const setupStatus = await getSetupStatus();
+
+  if (!setupStatus.appReady || setupStatus.authMode !== "open") {
+    return null;
+  }
+
+  if (!isAllowedOpenOrigin(request)) {
+    throw new ForbiddenError({
+      message: "Origin not permitted for Eve AI Assistant.",
+    });
+  }
+
+  const guestId =
+    getGuestIdFromHeaders(request.headers) ??
+    deriveEphemeralGuestId(request.headers);
+  const clientIp = getClientIpFromHeaders(request.headers);
+  const pathname = new URL(request.url).pathname;
+  const isBillablePost =
+    request.method.toUpperCase() === "POST" &&
+    !NON_BILLABLE_CONTROL_SUFFIXES.some((suffix) => pathname.endsWith(suffix));
+
+  if (isBillablePost) {
+    try {
+      await enforceRateLimit({
+        key: `${clientIp}:${guestId}`,
+        limit: OPEN_GUEST_SEND_LIMIT,
+        prefix: "eve:open:send",
+        windowSeconds: OPEN_GUEST_WINDOW_SECONDS,
+      });
+    } catch (error) {
+      if (error instanceof RateLimitError) {
+        throw new ForbiddenError({
+          message: `Too many requests. Please wait ${error.retryAfter}s and try again.`,
+        });
+      }
+      throw error;
+    }
+  }
+
+  const principalId = `guest:${guestId}`;
+  return {
+    attributes: {
+      email: `${guestId}@guest.axiomid.app`,
+      name: "Pioneer",
+    },
+    authenticator: "open-guest",
+    issuer: "eve.axiomid.app",
+    principalId,
+    principalType: "user",
+    subject: principalId,
   };
 };

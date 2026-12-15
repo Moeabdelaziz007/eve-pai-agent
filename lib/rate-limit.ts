@@ -17,6 +17,8 @@ export class RateLimitError extends Error {
 }
 
 let redis: Redis | null | undefined;
+const MAX_MEMORY_BUCKETS = 4096;
+const memoryBuckets = new Map<string, { count: number; expiresAt: number }>();
 
 function getRedisEnv() {
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim() || process.env.KV_REST_API_URL?.trim();
@@ -42,10 +44,41 @@ function getRedis() {
   return redis;
 }
 
+function enforceInMemoryRateLimit(options: LimitOptions) {
+  const now = Math.floor(Date.now() / 1000);
+  const windowId = Math.floor(now / options.windowSeconds);
+  const expiresAt = (windowId + 1) * options.windowSeconds;
+  const bucketKey = `rate:${options.prefix}:${options.key}:${windowId}`;
+
+  if (memoryBuckets.size >= MAX_MEMORY_BUCKETS) {
+    for (const [key, bucket] of memoryBuckets) {
+      if (bucket.expiresAt <= now) {
+        memoryBuckets.delete(key);
+      }
+    }
+    if (memoryBuckets.size >= MAX_MEMORY_BUCKETS) {
+      const oldestKey = memoryBuckets.keys().next().value;
+      if (oldestKey) {
+        memoryBuckets.delete(oldestKey);
+      }
+    }
+  }
+
+  const existing = memoryBuckets.get(bucketKey);
+  const count = existing && existing.expiresAt > now ? existing.count + 1 : 1;
+  memoryBuckets.set(bucketKey, { count, expiresAt });
+
+  if (count > options.limit) {
+    const retryAfter = Math.max(1, expiresAt - now);
+    throw new RateLimitError(retryAfter);
+  }
+}
+
 export async function enforceRateLimit(options: LimitOptions) {
   const client = getRedis();
 
   if (!client) {
+    enforceInMemoryRateLimit(options);
     return;
   }
 

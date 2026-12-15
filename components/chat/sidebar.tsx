@@ -5,6 +5,7 @@ import {
   EllipsisIcon,
   PanelLeftIcon,
   PlusIcon,
+  SparklesIcon,
   Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
@@ -14,7 +15,6 @@ import {
   AuthDisplayLoggedOut,
 } from "@/components/auth/auth-display";
 import { UserMenu } from "@/components/auth/user-menu";
-import { VercelIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,7 +22,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { ChatListItem, SetupStatus, Viewer } from "@/lib/chat/types";
+import {
+  OPEN_GUEST_VIEWER,
+  type ChatListItem,
+  type SetupStatus,
+  type Viewer,
+} from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
 
 const activeRowClass = "bg-muted/50 text-foreground hover:bg-muted/60";
@@ -102,7 +107,7 @@ export function ChatSidebar({
             }}
             type="button"
           >
-            <VercelIcon className="size-3.5 text-foreground" />
+            <SparklesIcon className="size-4 text-foreground" />
           </button>
           {onToggleSidebar ? (
             <Button
@@ -203,8 +208,13 @@ export function ChatSidebar({
       </div>
 
       <div className="border-t border-border px-2 py-3">
-        {viewer ? (
-          <UserMenu authMode={setupStatus.authMode} viewer={viewer} />
+        {viewer ||
+        setupStatus.authMode === "open" ||
+        setupStatus.authMode === "local-dev" ? (
+          <UserMenu
+            authMode={setupStatus.authMode}
+            viewer={viewer ?? OPEN_GUEST_VIEWER}
+          />
         ) : isLoadingChats ? (
           <>
             <AuthDisplayLoggedIn>

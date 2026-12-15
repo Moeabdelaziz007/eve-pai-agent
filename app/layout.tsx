@@ -8,8 +8,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-const title = "eve Chat Template";
-const description = "Build your own chat agent with eve.";
+const title = "Eve — PAI Universe AI Assistant";
+const description =
+  "Sovereign AI Assistant for PAI Universe, AxiomID, and Pi Network — ready to chat with no login required.";
 const ogImage = {
   alt: title,
   height: 630,

@@ -7,8 +7,15 @@ export type Viewer = {
   readonly name: string;
 };
 
-export type AuthMode = "local-dev" | "password" | "unconfigured" | "vercel";
+export type AuthMode = "local-dev" | "open" | "password" | "unconfigured" | "vercel";
 export type StorageMode = "browser" | "database";
+
+export const OPEN_GUEST_VIEWER: Viewer = {
+  email: "No login · Browser storage",
+  id: "guest:pioneer",
+  image: null,
+  name: "Pioneer",
+};
 
 export type ChatListItem = {
   readonly id: string;

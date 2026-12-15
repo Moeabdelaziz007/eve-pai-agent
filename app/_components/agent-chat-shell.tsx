@@ -32,7 +32,12 @@ import {
   deleteClientChat,
   listClientChats,
 } from "@/lib/chat/persistence-client";
-import type { ChatListItem, SetupStatus, Viewer } from "@/lib/chat/types";
+import {
+  OPEN_GUEST_VIEWER,
+  type ChatListItem,
+  type SetupStatus,
+  type Viewer,
+} from "@/lib/chat/types";
 import { cn } from "@/lib/utils";
 
 export function AgentChatShell({
@@ -57,7 +62,9 @@ export function AgentChatShell({
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [draftBeforeSignIn, setDraftBeforeSignIn] = useState("");
   const [signInCallbackPath, setSignInCallbackPath] = useState("/");
-  const [viewerState, setViewerState] = useState(viewer);
+  const [viewerState, setViewerState] = useState(
+    viewer ?? (setupStatus.authMode === "open" ? OPEN_GUEST_VIEWER : null),
+  );
   const [setupStatusState, setSetupStatusState] = useState(setupStatus);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const cursorRef = useRef(initialNextCursor);
@@ -82,11 +89,20 @@ export function AgentChatShell({
     }
   }, []);
 
-  const requestSignIn = useCallback((draft?: string) => {
-    setDraftBeforeSignIn(draft?.trim() ?? "");
-    setSignInCallbackPath(window.location.pathname || "/");
-    setAuthDialogOpen(true);
-  }, []);
+  const requestSignIn = useCallback(
+    (draft?: string) => {
+      if (
+        setupStatusState.authMode === "open" ||
+        setupStatusState.authMode === "local-dev"
+      ) {
+        return;
+      }
+      setDraftBeforeSignIn(draft?.trim() ?? "");
+      setSignInCallbackPath(window.location.pathname || "/");
+      setAuthDialogOpen(true);
+    },
+    [setupStatusState.authMode],
+  );
 
   const setDesktopSidebarOpenPersisted = useCallback((open: boolean) => {
     setDesktopSidebarOpen(open);
@@ -233,6 +249,31 @@ export function AgentChatShell({
       window.removeEventListener(CHAT_BOOTSTRAP_SYNC_EVENT, handleBootstrapSync);
     };
   }, [setBootstrapData]);
+
+  useEffect(() => {
+    if (setupStatusState.authMode !== "open") {
+      return;
+    }
+
+    let cancelled = false;
+    void fetch("/api/bootstrap", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: ChatBootstrapSyncDetail | null) => {
+        if (!cancelled && data?.setupStatus) {
+          setBootstrapData(data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHistory(listClientChats("browser"));
+          setHistoryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [setBootstrapData, setupStatusState.authMode]);
 
   const contextValue = useMemo(
     () => ({
@@ -488,6 +529,10 @@ function AuthTopActions({
   readonly authMode: SetupStatus["authMode"];
   readonly onSignIn: () => void;
 }) {
+  if (authMode === "open" || authMode === "local-dev") {
+    return null;
+  }
+
   const usesPassword = authMode === "password";
 
   return (
