@@ -17,27 +17,10 @@ import {
   writePendingChatMessage,
 } from "@/lib/chat/provisional-chat";
 import type { SetupStatus } from "@/lib/chat/types";
-
-const STARTER_PROMPTS = [
-  {
-    label: "What can AxiomID & AuraOS do?",
-    prompt: "Explain what AxiomID and AuraOS can do for Pi Pioneers and AI agents.",
-  },
-  {
-    label: "اشرح لي منظومة PAI Universe",
-    prompt: "اشرح لي منظومة PAI Universe ووكيل PAI باختصار وبالعربية.",
-  },
-  {
-    label: "How does PiVerify KYA work?",
-    prompt: "How does PiVerify KYA verification and did:axiom:pi identity work?",
-  },
-  {
-    label: "كيف أستخدم AI Camera وMCP؟",
-    prompt: "كيف أستخدم كاميرا الذكاء الاصطناعي camera.axiomid.app وبوابة PAI MCP؟",
-  },
-] as const;
+import { useI18n } from "@/lib/i18n";
 
 export function HomeChatPage() {
+  const { messages } = useI18n();
   const {
     requestSignIn,
     setActiveChatId,
@@ -70,10 +53,13 @@ export function HomeChatPage() {
       return;
     }
 
-    const restoredDraft = window.sessionStorage.getItem("eve-chat-draft");
+    const restoredDraft =
+      window.sessionStorage.getItem("pai-chat-draft") ??
+      window.sessionStorage.getItem("eve-chat-draft");
 
     if (restoredDraft) {
       setDraft(restoredDraft);
+      window.sessionStorage.removeItem("pai-chat-draft");
       window.sessionStorage.removeItem("eve-chat-draft");
     }
   }, [viewer]);
@@ -178,13 +164,13 @@ export function HomeChatPage() {
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/25 bg-sky-500/10 px-3 py-0.5 font-mono text-[11px] font-medium text-sky-600 dark:text-sky-300">
                   <SparklesIcon className="size-3" />
-                  <span>pai.axiomid.app · Free · No login</span>
+                  <span>{messages.badge}</span>
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  PAI Agent
+                  {messages.brandName}
                 </h1>
                 <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  Your sovereign AI assistant for PAI Universe, AxiomID, and Pi Network. Ask anything in Arabic, English, Chinese, or Hindi.
+                  {messages.heroSubtitle}
                 </p>
               </div>
             </div>
@@ -198,15 +184,15 @@ export function HomeChatPage() {
               onChange={setDraft}
               onStop={() => {}}
               onSubmit={handleSubmit}
-              placeholder="Message PAI Agent..."
+              placeholder={messages.placeholder}
               value={draft}
             />
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {STARTER_PROMPTS.map((item) => (
+              {messages.starterPrompts.map((item) => (
                 <button
                   key={item.label}
-                  className="group flex min-h-10 items-center justify-between gap-2 rounded-xl border border-border/75 bg-card/70 px-3.5 py-2.5 text-left text-xs font-medium text-foreground/85 transition-all hover:border-sky-500/40 hover:bg-card hover:text-foreground active:scale-[0.99] disabled:opacity-50"
+                  className="group flex min-h-10 items-center justify-between gap-2 rounded-xl border border-border/75 bg-card/70 px-3.5 py-2.5 text-start text-xs font-medium text-foreground/85 transition-all hover:border-sky-500/40 hover:bg-card hover:text-foreground active:scale-[0.99] disabled:opacity-50"
                   dir="auto"
                   disabled={composerDisabled || submitting}
                   onClick={() => handleSubmit(item.prompt)}

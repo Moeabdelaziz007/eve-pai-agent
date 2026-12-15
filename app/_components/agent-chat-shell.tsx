@@ -38,6 +38,7 @@ import {
   type SetupStatus,
   type Viewer,
 } from "@/lib/chat/types";
+import { LanguageToggle, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function AgentChatShell({
@@ -67,6 +68,7 @@ export function AgentChatShell({
   );
   const [setupStatusState, setSetupStatusState] = useState(setupStatus);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const { messages } = useI18n();
   const cursorRef = useRef(initialNextCursor);
   const activeChatIdRef = useRef(activeChatId);
   const setupReady = setupStatusState.appReady;
@@ -332,6 +334,7 @@ export function AgentChatShell({
   const topRightActions = (
     <div className="pointer-events-auto mt-1 flex min-w-0 items-center justify-end gap-1.5">
       <Suspense fallback={null}>
+        <HomeRouteLanguageToggle />
         <ChatRouteShareButton />
       </Suspense>
       {viewerState ? null : loggedOutAuthActions}
@@ -356,7 +359,7 @@ export function AgentChatShell({
           <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between px-2 py-2 md:px-3">
             <div className="pointer-events-auto flex items-center gap-1">
               <Button
-                aria-label="Open sidebar"
+                aria-label={messages.openSidebar}
                 className="md:hidden"
                 onClick={() => setMobileSidebarOpen(true)}
                 size="icon-sm"
@@ -367,7 +370,7 @@ export function AgentChatShell({
               </Button>
               {!desktopSidebarOpen ? (
                 <Button
-                  aria-label="Open sidebar"
+                  aria-label={messages.openSidebar}
                   className="hidden md:inline-flex"
                   onClick={() => setDesktopSidebarOpenPersisted(true)}
                   size="icon-sm"
@@ -394,7 +397,7 @@ export function AgentChatShell({
           onClick={() => setMobileSidebarOpen(false)}
         />
         {mobileSidebarOpen ? (
-          <div className="fixed inset-y-0 left-0 z-50 md:hidden">
+          <div className="fixed inset-y-0 start-0 z-50 md:hidden">
             <ChatSidebar
               activeChatId={activeChatId}
               chats={history}
@@ -455,6 +458,16 @@ function setSidebarDocumentHint(open: boolean) {
   } else {
     document.documentElement.dataset.eveChatSidebar = "closed";
   }
+}
+
+function HomeRouteLanguageToggle() {
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/chat/")) {
+    return null;
+  }
+
+  return <LanguageToggle />;
 }
 
 function ChatRouteShareButton() {

@@ -38,6 +38,7 @@ import {
   saveClientChatSnapshot,
 } from "@/lib/chat/persistence-client";
 import type { ActiveChat, SetupStatus, Viewer } from "@/lib/chat/types";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type AgentSnapshot = EveAgentStoreSnapshot<EveMessageData>;
@@ -1192,6 +1193,7 @@ function useThinkingPresence(active: boolean) {
 }
 
 function ThinkingMessage({ isVisible }: { readonly isVisible: boolean }) {
+  const { messages } = useI18n();
   return (
     <article
       aria-live={isVisible ? "polite" : "off"}
@@ -1202,7 +1204,7 @@ function ThinkingMessage({ isVisible }: { readonly isVisible: boolean }) {
       role="status"
     >
       <div className="px-3 text-[15px] font-medium leading-6 text-muted-foreground">
-        <span className="shimmer-text">Thinking...</span>
+        <span className="shimmer-text">{messages.thinking}</span>
       </div>
     </article>
   );
@@ -1238,15 +1240,16 @@ export function ErrorToast({
   readonly message: string;
   readonly onDismiss: () => void;
 }) {
+  const { messages } = useI18n();
   return (
     <div
       aria-live="assertive"
-      className="fixed top-3 right-3 z-50 flex w-[calc(100vw-1.5rem)] max-w-sm items-start gap-3 rounded-md border border-destructive/30 bg-background/95 p-3 text-sm shadow-lg backdrop-blur sm:top-4 sm:right-4"
+      className="fixed top-3 end-3 z-50 flex w-[calc(100vw-1.5rem)] max-w-sm items-start gap-3 rounded-md border border-destructive/30 bg-background/95 p-3 text-sm shadow-lg backdrop-blur sm:top-4 sm:end-4"
       role="alert"
     >
       <AlertCircleIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">Request failed</p>
+        <p className="font-medium">{messages.requestFailed}</p>
         <p className="mt-0.5 text-muted-foreground">{message}</p>
       </div>
       <Button

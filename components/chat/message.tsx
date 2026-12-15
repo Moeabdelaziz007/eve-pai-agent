@@ -24,6 +24,7 @@ import { Markdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type AgentInputResponse = {
@@ -49,6 +50,7 @@ export function AgentMessage({
     (last, part, index) => (part.type === "text" ? index : last),
     -1,
   );
+  const { messages } = useI18n();
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
   const plainAssistantText = !isUser
@@ -104,7 +106,7 @@ export function AgentMessage({
             {!isStreaming && plainAssistantText ? (
               <div className="mt-1.5 flex items-center px-3 opacity-80 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                 <button
-                  aria-label={copied ? "Copied reply" : "Copy reply"}
+                  aria-label={copied ? messages.copied : messages.copy}
                   className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
                   onClick={handleCopy}
                   type="button"
@@ -114,7 +116,7 @@ export function AgentMessage({
                   ) : (
                     <CopyIcon className="size-3" />
                   )}
-                  <span>{copied ? "Copied" : "Copy"}</span>
+                  <span>{copied ? messages.copied : messages.copy}</span>
                 </button>
               </div>
             ) : null}
