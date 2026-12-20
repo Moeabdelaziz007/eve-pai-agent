@@ -16,6 +16,8 @@ import {
   ImageIcon,
   KeyRoundIcon,
   Loader2Icon,
+  Volume2Icon,
+  VolumeXIcon,
   XIcon,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -50,9 +52,10 @@ export function AgentMessage({
     (last, part, index) => (part.type === "text" ? index : last),
     -1,
   );
-  const { messages } = useI18n();
+  const { locale, messages } = useI18n();
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const plainAssistantText = !isUser
     ? message.parts
         .filter((part) => part.type === "text")
@@ -68,6 +71,32 @@ export function AgentMessage({
       window.setTimeout(() => setCopied(false), 1600);
     }).catch(() => {});
   };
+
+  const handleReadAloud = () => {
+    if (!plainAssistantText || typeof window === "undefined" || !("speechSynthesis" in window)) {
+      return;
+    }
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(plainAssistantText);
+    utter.lang = locale === "ar" ? "ar-SA" : "en-US";
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utter);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (speaking && typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [speaking]);
 
   return (
     <article
@@ -104,10 +133,10 @@ export function AgentMessage({
               showCaret={isStreaming && message.role === "assistant"}
             />
             {!isStreaming && plainAssistantText ? (
-              <div className="mt-1.5 flex items-center px-3 opacity-80 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+              <div className="mt-2 flex items-center gap-1.5 border-t border-border/70 px-3 pt-1.5 opacity-90 transition-opacity sm:opacity-70 sm:group-hover:opacity-100">
                 <button
                   aria-label={copied ? messages.copied : messages.copy}
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
                   onClick={handleCopy}
                   type="button"
                 >
@@ -117,6 +146,19 @@ export function AgentMessage({
                     <CopyIcon className="size-3" />
                   )}
                   <span>{copied ? messages.copied : messages.copy}</span>
+                </button>
+                <button
+                  aria-label={speaking ? messages.stopReading : messages.readAloud}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
+                  onClick={handleReadAloud}
+                  type="button"
+                >
+                  {speaking ? (
+                    <VolumeXIcon className="size-3 text-primary" />
+                  ) : (
+                    <Volume2Icon className="size-3" />
+                  )}
+                  <span>{speaking ? messages.stopReading : messages.readAloud}</span>
                 </button>
               </div>
             ) : null}

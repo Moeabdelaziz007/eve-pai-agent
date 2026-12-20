@@ -9,8 +9,15 @@ import {
 } from "@/app/_components/agent-chat";
 import { useChatShell } from "@/app/_components/chat-shell-context";
 import { PaiAgentMark } from "@/app/_components/pai-agent-mark";
-import { ChatComposer } from "@/components/chat/composer";
-import { TemplateFooterLinks } from "@/components/chat/template-footer-links";
+import {
+  ChatComposer,
+  type ComposerSubmitMeta,
+} from "@/components/chat/composer";
+import {
+  decoratePromptWithTaskContext,
+  stashPendingAttachments,
+  type ChatAttachment,
+} from "@/lib/chat/attachments";
 import { getChatMessageLengthError } from "@/lib/chat/limits";
 import {
   createProvisionalChatId,
@@ -20,7 +27,7 @@ import type { SetupStatus } from "@/lib/chat/types";
 import { useI18n } from "@/lib/i18n";
 
 export function HomeChatPage() {
-  const { messages } = useI18n();
+  const { locale, messages } = useI18n();
   const {
     requestSignIn,
     setActiveChatId,
@@ -28,6 +35,7 @@ export function HomeChatPage() {
     viewer,
   } = useChatShell();
   const [draft, setDraft] = useState("");
+  const [attachments, setAttachments] = useState<readonly ChatAttachment[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
   const [dismissedError, setDismissedError] = useState<string | null>(null);
@@ -69,8 +77,17 @@ export function HomeChatPage() {
   }, [clientError]);
 
   const handleSubmit = useCallback(
-    (text: string) => {
-      const message = text.trim();
+    (text: string, meta?: ComposerSubmitMeta) => {
+      const submittedAttachments = meta?.attachments ?? attachments;
+      const message = meta
+        ? decoratePromptWithTaskContext(
+            text,
+            meta.taskMode,
+            meta.taskOptions,
+            submittedAttachments,
+            locale,
+          )
+        : text.trim();
 
       if (!message || submittingRef.current) {
         return;
@@ -101,6 +118,7 @@ export function HomeChatPage() {
       submittingRef.current = true;
       setSubmitting(true);
       setDraft("");
+      setAttachments([]);
 
       const provisionalChatId = createProvisionalChatId();
       const didStoreMessage = writePendingChatMessage(provisionalChatId, message);
@@ -108,15 +126,22 @@ export function HomeChatPage() {
       if (!didStoreMessage) {
         submittingRef.current = false;
         setSubmitting(false);
-        setDraft(message);
+        setDraft(text.trim());
+        setAttachments(submittedAttachments);
         setClientError("Failed to start chat.");
         return;
+      }
+
+      if (submittedAttachments.length > 0) {
+        stashPendingAttachments(provisionalChatId, submittedAttachments);
       }
 
       setActiveChatId(provisionalChatId);
       router.push(`/chat/${provisionalChatId}`, { scroll: false });
     },
     [
+      attachments,
+      locale,
       requestSignIn,
       router,
       setActiveChatId,
@@ -138,11 +163,7 @@ export function HomeChatPage() {
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto pt-12 md:pt-8">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.1),transparent_55%)]"
-      />
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
       {toastError ? (
         <ErrorToast
           message={toastError}
@@ -150,64 +171,101 @@ export function HomeChatPage() {
         />
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-col justify-between px-3 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-8 sm:pb-6">
-        <div className="flex min-h-0 flex-1 items-center justify-center py-4 sm:py-8">
-          <div className="w-full max-w-2xl space-y-5 sm:space-y-7">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <div className="relative">
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-sky-500/30 via-indigo-500/25 to-emerald-400/25 blur-xl"
-                />
-                <PaiAgentMark className="relative shadow-lg" size={64} />
-              </div>
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/25 bg-sky-500/10 px-3 py-0.5 font-mono text-[11px] font-medium text-sky-600 dark:text-sky-300">
-                  <SparklesIcon className="size-3" />
-                  <span>{messages.badge}</span>
-                </div>
-                <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  {messages.brandName}
-                </h1>
-                <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  {messages.heroSubtitle}
-                </p>
-              </div>
-            </div>
+      {/* Honest Live Status Strip */}
+      <div className="flex shrink-0 items-center justify-center gap-2 border-b border-emerald-500/25 bg-emerald-500/8 px-3 py-1.5 text-center text-[11px] text-emerald-800 dark:text-emerald-200">
+        <span className="shrink-0 rounded-full bg-emerald-500/18 px-2 py-0.5 font-semibold">
+          {messages.statusStripBadge}
+        </span>
+        <span className="line-clamp-2 sm:line-clamp-1">{messages.statusStripNote}</span>
+      </div>
 
-            <ChatComposer
-              autoFocus
-              disabled={composerDisabled}
-              disabledReason={composerDisabledReason}
-              footerStart={<ComposerFooterControls setupStatus={setupStatus} />}
-              isPreparing={submitting}
-              onChange={setDraft}
-              onStop={() => {}}
-              onSubmit={handleSubmit}
-              placeholder={messages.placeholder}
-              value={draft}
+      {/* Scrollable Centered Welcome Area */}
+      <section className="flex min-h-0 flex-1 overflow-y-auto px-3 pt-5 pb-4 sm:px-6 sm:pt-8">
+        <div className="mx-auto flex w-full max-w-[820px] flex-col items-center justify-center gap-5 py-2 text-center">
+          <div className="relative flex size-16 items-center justify-center rounded-2xl shadow-[0_12px_32px_rgba(37,99,235,0.22)]">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-blue-500/25 via-indigo-500/20 to-emerald-400/20 blur-xl"
             />
+            <PaiAgentMark className="relative" size={64} />
+          </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {messages.starterPrompts.map((item) => (
-                <button
-                  key={item.label}
-                  className="group flex min-h-10 items-center justify-between gap-2 rounded-xl border border-border/75 bg-card/70 px-3.5 py-2.5 text-start text-xs font-medium text-foreground/85 transition-all hover:border-sky-500/40 hover:bg-card hover:text-foreground active:scale-[0.99] disabled:opacity-50"
-                  dir="auto"
-                  disabled={composerDisabled || submitting}
-                  onClick={() => handleSubmit(item.prompt)}
-                  type="button"
-                >
-                  <span className="line-clamp-1">{item.label}</span>
-                  <SparklesIcon className="size-3.5 shrink-0 text-sky-500/70 transition-transform group-hover:scale-110" />
-                </button>
-              ))}
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11.5px] font-semibold text-muted-foreground shadow-xs">
+              <SparklesIcon className="size-3.5 text-primary" />
+              <span>{messages.badge}</span>
             </div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[32px] sm:leading-tight">
+              {messages.heroTitle}
+            </h1>
+            <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              {messages.heroSubtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <SummaryChip label={messages.summaryCloudLabel} value={messages.summaryCloudValue} />
+            <SummaryChip label={messages.summaryVoiceLabel} value={messages.summaryVoiceValue} />
+            <SummaryChip label={messages.summaryStorageLabel} value={messages.summaryStorageValue} />
+          </div>
+
+          <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {messages.starterPrompts.map((item) => (
+              <button
+                className="group flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-3.5 text-start shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-md disabled:opacity-50"
+                dir="auto"
+                disabled={composerDisabled || submitting}
+                key={item.label}
+                onClick={() => handleSubmit(item.prompt)}
+                type="button"
+              >
+                <span className="flex items-center justify-between text-[11px] font-semibold text-primary">
+                  <span>{item.category}</span>
+                  <SparklesIcon className="size-3.5 opacity-70 transition-transform group-hover:scale-110" />
+                </span>
+                <span className="text-[13px] font-medium leading-snug text-foreground">
+                  {item.label}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
-        <TemplateFooterLinks />
+      </section>
+
+      {/* Sticky Bottom Unified Composer */}
+      <div className="shrink-0 bg-gradient-to-t from-background via-background/95 to-transparent px-3 pt-2 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div className="mx-auto w-full max-w-[820px]">
+          <ChatComposer
+            attachments={attachments}
+            autoFocus
+            disabled={composerDisabled}
+            disabledReason={composerDisabledReason}
+            footerStart={<ComposerFooterControls setupStatus={setupStatus} />}
+            isPreparing={submitting}
+            onAttachmentsChange={setAttachments}
+            onChange={setDraft}
+            onStop={() => {}}
+            onSubmit={handleSubmit}
+            value={draft}
+          />
+        </div>
       </div>
     </div>
+  );
+}
+
+function SummaryChip({
+  label,
+  value,
+}: {
+  readonly label: string;
+  readonly value: string;
+}) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
+      <span>{label}:</span>
+      <strong className="font-semibold text-foreground">{value}</strong>
+    </span>
   );
 }
 

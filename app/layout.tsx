@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -36,14 +36,20 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic",
+});
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#070b14" },
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1018" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f6fb" },
   ],
 };
 
@@ -77,12 +83,14 @@ export const metadata: Metadata = {
 const themeScript = `
 (() => {
   try {
-    const theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    const savedTheme = window.localStorage.getItem("pai-agent:theme");
+    const theme = savedTheme === "dark" || savedTheme === "light"
+      ? savedTheme
+      : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     const root = document.documentElement;
     root.classList.remove("dark", "light");
     root.classList.add(theme);
+    root.dataset.theme = theme;
     root.style.colorScheme = theme;
     const savedLang = window.localStorage.getItem("pai-agent:locale");
     const lang = savedLang === "ar" || savedLang === "en"
@@ -93,6 +101,7 @@ const themeScript = `
   } catch {
     const root = document.documentElement;
     root.classList.add("dark");
+    root.dataset.theme = "dark";
     root.style.colorScheme = "dark";
   }
 })();
@@ -101,7 +110,7 @@ const themeScript = `
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
   return (
     <html
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${ibmPlexArabic.variable}`}
       lang="en"
       suppressHydrationWarning
     >
@@ -109,7 +118,7 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} id="theme-init" />
         <AuthDisplayPreHydrationHead />
       </head>
-      <body className={`${geistSans.className} antialiased`}>
+      <body className="antialiased">
         <ThemeProvider>
           <LanguageProvider>
             <TooltipProvider>{children}</TooltipProvider>
