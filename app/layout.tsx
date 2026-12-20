@@ -11,7 +11,7 @@ import "./globals.css";
 
 const title = "PAI Agent — PAI Universe Sovereign AI | وكيل PAI";
 const description =
-  "Sovereign AI Agent for PAI Universe, AxiomID, and Pi Network on pai.axiomid.app — Arabic & English, fast, free, mobile-ready, no login required.";
+  "Sovereign bilingual (AR/EN) AI Agent workspace for PAI Universe, AxiomID, and Pi Network on pai.axiomid.app — live Gemini 2.5 Flash streaming, vision upload, live voice mode, fast, free, no login required.";
 
 function resolveMetadataBase() {
   const configuredUrl =
@@ -55,11 +55,39 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
-  title,
+  title: {
+    default: title,
+    template: "%s | PAI Agent",
+  },
   description,
   applicationName: "PAI Agent",
+  category: "technology",
+  keywords: [
+    "PAI Agent",
+    "PAI Universe",
+    "AxiomID",
+    "AuraOS",
+    "Pi Network",
+    "Gemini 2.5 Flash",
+    "Arabic AI",
+    "Sovereign AI",
+    "وكيل PAI",
+  ],
+  authors: [{ name: "PAI Universe", url: "https://www.axiomid.app" }],
+  creator: "PAI Universe",
+  publisher: "PAI Universe",
+  manifest: "/manifest.webmanifest",
   alternates: {
     canonical: "https://pai.axiomid.app",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "PAI Agent",
+    statusBarStyle: "black-translucent",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
@@ -72,11 +100,22 @@ export const metadata: Metadata = {
     siteName: "PAI Agent",
     type: "website",
     url: "https://pai.axiomid.app",
+    locale: "en_US",
+    alternateLocale: ["ar_SA"],
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "PAI Agent — Sovereign AI Workspace on pai.axiomid.app",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: ["/opengraph-image"],
   },
 };
 

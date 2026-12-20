@@ -14,14 +14,15 @@ export default function AppleIcon() {
       <div
         style={{
           alignItems: "center",
-          background: "#070b14",
+          background:
+            "radial-gradient(circle at 25% 20%, #102a4c 0%, #070b14 68%, #06141e 100%)",
           display: "flex",
           height: "100%",
           justifyContent: "center",
           width: "100%",
         }}
       >
-        <PaiAgentMark size={136} />
+        <PaiAgentMark size={146} />
       </div>
     ),
     size,
