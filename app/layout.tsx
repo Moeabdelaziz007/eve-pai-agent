@@ -101,7 +101,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://pai.axiomid.app",
     locale: "en_US",
-    alternateLocale: ["ar_SA"],
+    alternateLocale: ["ar_SA", "zh_CN", "hi_IN"],
     images: [
       {
         url: "/opengraph-image",
@@ -132,9 +132,16 @@ const themeScript = `
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
     const savedLang = window.localStorage.getItem("pai-agent:locale");
-    const lang = savedLang === "ar" || savedLang === "en"
+    const navLang = (navigator.language || "").toLowerCase();
+    const lang = savedLang === "ar" || savedLang === "en" || savedLang === "zh" || savedLang === "hi"
       ? savedLang
-      : (navigator.language && navigator.language.toLowerCase().startsWith("ar") ? "ar" : "en");
+      : navLang.startsWith("ar")
+        ? "ar"
+        : navLang.startsWith("zh")
+          ? "zh"
+          : navLang.startsWith("hi")
+            ? "hi"
+            : "en";
     root.lang = lang;
     root.dir = lang === "ar" ? "rtl" : "ltr";
   } catch {

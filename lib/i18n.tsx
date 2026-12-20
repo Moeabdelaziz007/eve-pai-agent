@@ -12,7 +12,27 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-export type PaiLocale = "en" | "ar";
+export type PaiLocale = "en" | "ar" | "zh" | "hi";
+
+export const PAI_LOCALES: readonly { readonly code: PaiLocale; readonly short: string; readonly label: string }[] = [
+  { code: "en", short: "EN", label: "English" },
+  { code: "ar", short: "عربي", label: "العربية" },
+  { code: "zh", short: "中文", label: "中文" },
+  { code: "hi", short: "हिन्दी", label: "हिन्दी" },
+];
+
+export function getSpeechLocale(locale: PaiLocale): string {
+  switch (locale) {
+    case "ar":
+      return "ar-SA";
+    case "zh":
+      return "zh-CN";
+    case "hi":
+      return "hi-IN";
+    default:
+      return "en-US";
+  }
+}
 
 const STORAGE_KEY = "pai-agent:locale";
 
@@ -459,6 +479,308 @@ export const PAI_MESSAGES: Record<PaiLocale, PaiMessages> = {
       },
     ],
   },
+  zh: {
+    brandName: "PAI Agent",
+    workspaceSub: "你的主权 AI 工作区",
+    badge: "pai.axiomid.app · 免费 · 免登录",
+    heroTitle: "PAI — 你的主权 AI 智能体工作区",
+    heroSubtitle:
+      "一个简洁统一的界面，支持实时 AI 对话、图像视觉分析、多语言语音听写、相机拍摄与 PAI Universe 工具。",
+    statusStripBadge: "实时状态",
+    statusStripNote:
+      "现已上线：Gemini 2.5 Flash 实时对话、图像视觉附件、浏览器语音听写、语音朗读与相机拍摄。本地 WebLLM 与服务端图像/视频生成规划中。",
+    summaryCloudLabel: "当前引擎",
+    summaryCloudValue: "Gemini 2.5 Flash",
+    summaryVoiceLabel: "语音与视觉",
+    summaryVoiceValue: "浏览器实时可用",
+    summaryStorageLabel: "隐私保护",
+    summaryStorageValue: "免登录 · 本地存储",
+    placeholder: "给 PAI Agent 发消息… 或直接粘贴图片 (Ctrl+V)",
+    placeholderImage: "附加图片进行实时视觉分析，或描述你想优化的画面提示词…",
+    placeholderAudio: "点击下方麦克风说话，或输入语音脚本内容…",
+    placeholderVideo: "描述你想要的视频分镜/脚本，或附加参考片段…",
+    send: "发送",
+    sending: "发送中",
+    stop: "停止",
+    stopping: "正在停止",
+    keyboardHint: "Enter ↵ 发送 · Shift+Enter 换行",
+    ready: "就绪",
+    thinking: "思考中...",
+    newChat: "新对话",
+    searchChats: "搜索对话...",
+    noSearchResults: "未找到匹配的对话。",
+    recentChats: "已保存对话",
+    privateHistoryNote: "你的对话仅私密保存在当前浏览器本地。",
+    clearAllChats: "清空本地记录",
+    clearAllConfirm: "确定要清空当前浏览器中保存的所有本地对话吗？",
+    openAuraOs: "打开 AuraOS",
+    deleteChat: "删除",
+    loadMore: "加载更多",
+    loadingMore: "加载中...",
+    copy: "复制",
+    copied: "已复制",
+    copyLink: "复制链接",
+    readAloud: "朗读",
+    stopReading: "停止",
+    pioneerName: "匿名 · 先锋用户",
+    noLoginStorage: "免登录 · 浏览器本地存储",
+    localDev: "本地开发",
+    browserStorage: "浏览器存储",
+    respondingReason: "PAI Agent 正在回复。",
+    requestFailed: "请求失败",
+    footerAxiomId: "AxiomID",
+    footerAiCamera: "AI 相机",
+    footerPaiMcp: "PAI MCP",
+    footerPiVerify: "PiVerify",
+    openSidebar: "展开侧边栏",
+    closeSidebar: "收起侧边栏",
+    switchLanguageLabel: "中文",
+    toggleThemeLight: "切换浅色模式",
+    toggleThemeDark: "切换深色模式",
+    modelMenuTitle: "AI 模型与执行路由",
+    modelMenuSub: "清晰展示实时云端模型与规划中的本地/媒体引擎。",
+    liveBadge: "实时",
+    soonBadge: "即将推出",
+    routeLiveCloud: "实时云端",
+    routeLocalGpu: "本地 GPU · 规划中",
+    routeMediaGen: "规划中",
+    modelAutoName: "Auto",
+    modelAutoDesc: "实时对话与视觉自动路由至 Gemini 2.5 Flash；本地 WebLLM 回退规划中。",
+    modelGeminiName: "Gemini 2.5 Flash",
+    modelGeminiDesc: "支持中/英/阿/印地语实时流式对话、代码与图像分析。",
+    modelWebLlmName: "WebLLM (本地 GPU)",
+    modelWebLlmDesc: "基于 WebGPU 的端侧私密推理 — 规划中，尚未启用。",
+    modelImageGenName: "Nano Banana 图像生成",
+    modelImageGenDesc: "服务端图像生成管线 — 规划中。现可直接使用 AI 相机工作室。",
+    modelVideoGenName: "视频生成",
+    modelVideoGenDesc: "服务端视频生成管线 — 规划中。分镜脚本模式已可用。",
+    engineActiveLabel: "Gemini 2.5 Flash · 实时云端",
+    taskText: "文本",
+    taskImage: "图像",
+    taskAudio: "语音",
+    taskVideo: "视频",
+    depthFast: "快速",
+    depthBalanced: "均衡",
+    depthDeep: "深度",
+    styleRealistic: "写实",
+    styleCartoon: "插画",
+    styleDesign: "设计",
+    toneProfessional: "专业",
+    toneFriendly: "友好",
+    toneCalm: "沉稳",
+    motionStatic: "静态",
+    motionMedium: "流畅",
+    motionDynamic: "动感",
+    imageModeHint: "附加照片即可调用 Gemini 实时视觉，或输入提示词进行优化。",
+    videoModeHint: "服务端视频生成规划中 — Gemini 可实时撰写分镜与脚本。",
+    openCameraStudio: "AI 相机",
+    btnUpload: "附件",
+    btnVoice: "语音",
+    btnCamera: "相机",
+    btnVideo: "视频",
+    btnLiveVoice: "实时语音",
+    dropHere: "将图片或媒体文件拖放到此处即可直接附加到对话",
+    removeAttachment: "移除附件",
+    attachmentLimitHint: "最多 4 个文件（3 MB 以内图片将直接发送给 Gemini Vision）。",
+    voiceListening: "正在聆听...",
+    voiceLiveMode: "实时模式",
+    voiceCancel: "取消",
+    voiceInsert: "插入",
+    voiceNotSupported: "当前浏览器不支持语音听写，请尝试 Chrome、Edge 或 Safari。",
+    voiceDenied: "麦克风权限被拒绝，请在浏览器设置中允许麦克风访问。",
+    voiceModalTitle: "实时语音模式",
+    voiceStateReady: "准备就绪",
+    voiceStateListening: "正在聆听...",
+    voiceStateSpeaking: "正在播报...",
+    voiceTranscriptPlaceholder: "你的语音转写文本将显示在此处 — 发送前可自由编辑。",
+    voiceAutoSpeak: "自动朗读",
+    voiceStartListening: "开始聆听",
+    voiceStopListening: "暂停",
+    voiceSendToChat: "发送到对话",
+    voiceClose: "关闭",
+    cameraTitle: "快速相机拍摄",
+    cameraStarting: "正在打开相机...",
+    cameraDeniedTitle: "无法访问相机",
+    cameraDeniedDesc:
+      "请在 Safari、Chrome 或 Pi Browser 设置中允许相机权限，或直接从设备上传照片。",
+    cameraCapture: "拍摄并附加",
+    cameraFlip: "切换镜头",
+    cameraUploadFallback: "上传照片",
+    cameraClose: "关闭",
+    starterPrompts: [
+      {
+        category: "PAI 宇宙",
+        label: "AxiomID 与 AuraOS 能做什么？",
+        prompt: "请用中文简要介绍 AxiomID、AuraOS 和 PAI Agent 能为 Pi 先锋和 AI 智能体做什么。",
+      },
+      {
+        category: "身份验证",
+        label: "PiVerify KYA 和 did:axiom:pi 如何运作？",
+        prompt: "请解释 PiVerify KYA 身份验证以及 did:axiom:pi 去中心化身份的工作原理。",
+      },
+      {
+        category: "AuraOS",
+        label: "如何使用 AI 相机、实时交易和代理机构？",
+        prompt: "如何在 AuraOS 中使用 24 滤镜 AI 相机、Bybit V5 实时交易和 AI Agency？",
+      },
+      {
+        category: "MCP",
+        label: "如何将 PAI Agent 连接到 PAI MCP？",
+        prompt: "如何将 PAI Agent 连接到 mcp.axiomid.app 网关与官方 Pi Developers MCP？",
+      },
+    ],
+  },
+  hi: {
+    brandName: "PAI Agent",
+    workspaceSub: "आपका संप्रभु AI वर्कस्पेस",
+    badge: "pai.axiomid.app · निःशुल्क · बिना लॉगिन",
+    heroTitle: "PAI — आपका संप्रभु AI एजेंट वर्कस्पेस",
+    heroSubtitle:
+      "लाइव AI चैट, इमेज विज़न, बहुभाषी वॉइस डिक्टेशन, कैमरा कैप्चर और PAI Universe टूल्स के लिए एक स्वच्छ इंटरफ़ेस।",
+    statusStripBadge: "लाइव स्थिति",
+    statusStripNote:
+      "अभी लाइव: Gemini 2.5 Flash चैट, इमेज विज़न अटैचमेंट, ब्राउज़र वॉइस डिक्टेशन, TTS और कैमरा कैप्चर। लोकल WebLLM और सर्वर इमेज/वीडियो जनरेशन योजना में हैं।",
+    summaryCloudLabel: "सक्रिय इंजन",
+    summaryCloudValue: "Gemini 2.5 Flash",
+    summaryVoiceLabel: "वॉइस और विज़न",
+    summaryVoiceValue: "ब्राउज़र में लाइव",
+    summaryStorageLabel: "गोपनीयता",
+    summaryStorageValue: "बिना लॉगिन · लोकल",
+    placeholder: "PAI Agent को संदेश लिखें… या इमेज पेस्ट करें (Ctrl+V)",
+    placeholderImage: "लाइव विज़न विश्लेषण के लिए इमेज जोड़ें, या प्रॉम्प्ट लिखें…",
+    placeholderAudio: "नीचे माइक से बोलें, या ऑडियो/वॉइस स्क्रिप्ट लिखें…",
+    placeholderVideo: "वीडियो दृश्य या स्टोरीबोर्ड लिखें, या रेफरेंस क्लिप जोड़ें…",
+    send: "भेजें",
+    sending: "भेजा जा रहा है",
+    stop: "रोकें",
+    stopping: "रुक रहा है",
+    keyboardHint: "भेजने के लिए Enter ↵ · नई लाइन के लिए Shift+Enter",
+    ready: "तैयार",
+    thinking: "सोच रहा है...",
+    newChat: "नई चैट",
+    searchChats: "चैट खोजें...",
+    noSearchResults: "कोई मेल खाती चैट नहीं मिली।",
+    recentChats: "सहेजी गई चैट",
+    privateHistoryNote: "आपकी बातचीत इसी ब्राउज़र में निजी रूप से सुरक्षित रहती है।",
+    clearAllChats: "लोकल इतिहास साफ़ करें",
+    clearAllConfirm: "क्या आप इस ब्राउज़र में सहेजी गई सभी लोकल चैट हटाना चाहते हैं?",
+    openAuraOs: "AuraOS खोलें",
+    deleteChat: "हटाएँ",
+    loadMore: "और लोड करें",
+    loadingMore: "लोड हो रहा है...",
+    copy: "कॉपी",
+    copied: "कॉपी किया गया",
+    copyLink: "लिंक कॉपी करें",
+    readAloud: "सुनें",
+    stopReading: "रोकें",
+    pioneerName: "अनाम · पायनियर",
+    noLoginStorage: "बिना लॉगिन · ब्राउज़र स्टोरेज",
+    localDev: "लोकल डेवलपमेंट",
+    browserStorage: "ब्राउज़र स्टोरेज",
+    respondingReason: "PAI Agent उत्तर दे रहा है।",
+    requestFailed: "अनुरोध विफल रहा",
+    footerAxiomId: "AxiomID",
+    footerAiCamera: "AI कैमरा",
+    footerPaiMcp: "PAI MCP",
+    footerPiVerify: "PiVerify",
+    openSidebar: "साइडबार खोलें",
+    closeSidebar: "साइडबार बंद करें",
+    switchLanguageLabel: "हिन्दी",
+    toggleThemeLight: "लाइट मोड में बदलें",
+    toggleThemeDark: "डार्क मोड में बदलें",
+    modelMenuTitle: "AI मॉडल और निष्पादन मार्ग",
+    modelMenuSub: "स्पष्ट रूप से दिखाता है कि कौन-सा इंजन क्लाउड में लाइव है और कौन योजना में।",
+    liveBadge: "लाइव",
+    soonBadge: "जल्द",
+    routeLiveCloud: "लाइव क्लाउड",
+    routeLocalGpu: "लोकल GPU · जल्द",
+    routeMediaGen: "योजनाबद्ध",
+    modelAutoName: "Auto",
+    modelAutoDesc: "लाइव चैट और विज़न को Gemini 2.5 Flash पर रूट करता है; लोकल WebLLM योजना में है।",
+    modelGeminiName: "Gemini 2.5 Flash",
+    modelGeminiDesc: "हिंदी/अंग्रेज़ी/अरबी/चीनी चैट, कोड और इमेज विश्लेषण के लिए सक्रिय स्ट्रीमिंग मॉडल।",
+    modelWebLlmName: "WebLLM (लोकल GPU)",
+    modelWebLlmDesc: "WebGPU ब्राउज़र में ऑन-डिवाइस निजी अनुमान — योजनाबद्ध, अभी सक्रिय नहीं।",
+    modelImageGenName: "Nano Banana इमेज जनरेशन",
+    modelImageGenDesc: "सर्वर-साइड इमेज जनरेशन — योजनाबद्ध। आज AI कैमरा स्टूडियो का उपयोग करें।",
+    modelVideoGenName: "वीडियो जनरेशन",
+    modelVideoGenDesc: "सर्वर-साइड वीडियो जनरेशन — योजनाबद्ध। स्टोरीबोर्ड मोड लाइव है।",
+    engineActiveLabel: "Gemini 2.5 Flash · लाइव क्लाउड",
+    taskText: "टेक्स्ट",
+    taskImage: "इमेज",
+    taskAudio: "ऑडियो",
+    taskVideo: "वीडियो",
+    depthFast: "तेज़",
+    depthBalanced: "संतुलित",
+    depthDeep: "गहन",
+    styleRealistic: "यथार्थवादी",
+    styleCartoon: "चित्रण",
+    styleDesign: "डिज़ाइन",
+    toneProfessional: "पेशेवर",
+    toneFriendly: "मित्रवत",
+    toneCalm: "शांत",
+    motionStatic: "स्थिर",
+    motionMedium: "स्मूद",
+    motionDynamic: "डायनामिक",
+    imageModeHint: "लाइव Gemini विज़न के लिए फ़ोटो जोड़ें या प्रॉम्प्ट सुधारें।",
+    videoModeHint: "सर्वर वीडियो जनरेशन योजना में है — Gemini लाइव स्क्रिप्ट और स्टोरीबोर्ड बनाता है।",
+    openCameraStudio: "AI कैमरा",
+    btnUpload: "संलग्न",
+    btnVoice: "आवाज़",
+    btnCamera: "कैमरा",
+    btnVideo: "वीडियो",
+    btnLiveVoice: "लाइव वॉइस",
+    dropHere: "चैट में सीधे जोड़ने के लिए इमेज या मीडिया फ़ाइल यहाँ छोड़ें",
+    removeAttachment: "अटैचमेंट हटाएँ",
+    attachmentLimitHint: "अधिकतम 4 फ़ाइलें (3 MB तक की इमेज सीधे Gemini Vision को भेजी जाती हैं)।",
+    voiceListening: "सुन रहा है...",
+    voiceLiveMode: "लाइव मोड",
+    voiceCancel: "रद्द करें",
+    voiceInsert: "जोड़ें",
+    voiceNotSupported: "इस ब्राउज़र में वॉइस डिक्टेशन समर्थित नहीं है। Chrome, Edge या Safari आज़माएँ।",
+    voiceDenied: "माइक्रोफ़ोन अनुमति अस्वीकृत हुई। कृपया ब्राउज़र सेटिंग्स में अनुमति दें।",
+    voiceModalTitle: "लाइव वॉइस मोड",
+    voiceStateReady: "सुनने के लिए तैयार",
+    voiceStateListening: "सुन रहा है...",
+    voiceStateSpeaking: "बोल रहा है...",
+    voiceTranscriptPlaceholder: "आपका बोला गया पाठ यहाँ दिखाई देगा — भेजने से पहले संपादित करें।",
+    voiceAutoSpeak: "ऑटो-स्पीक",
+    voiceStartListening: "सुनना शुरू करें",
+    voiceStopListening: "रोकें",
+    voiceSendToChat: "चैट में भेजें",
+    voiceClose: "बंद करें",
+    cameraTitle: "त्वरित कैमरा कैप्चर",
+    cameraStarting: "कैमरा खुल रहा है...",
+    cameraDeniedTitle: "कैमरा एक्सेस उपलब्ध नहीं",
+    cameraDeniedDesc:
+      "Safari, Chrome या Pi Browser सेटिंग्स में कैमरा अनुमति दें, या अपने डिवाइस से फ़ोटो अपलोड करें।",
+    cameraCapture: "कैप्चर व संलग्न करें",
+    cameraFlip: "लेंस बदलें",
+    cameraUploadFallback: "फ़ोटो अपलोड करें",
+    cameraClose: "बंद करें",
+    starterPrompts: [
+      {
+        category: "PAI यूनिवर्स",
+        label: "AxiomID और AuraOS क्या कर सकते हैं?",
+        prompt: "हिंदी में संक्षेप में बताएं कि AxiomID, AuraOS और PAI Agent पायनियर्स के लिए क्या कर सकते हैं।",
+      },
+      {
+        category: "पहचान",
+        label: "PiVerify KYA और did:axiom:pi कैसे काम करते हैं?",
+        prompt: "PiVerify KYA सत्यापन और did:axiom:pi पहचान कैसे काम करती है?",
+      },
+      {
+        category: "AuraOS",
+        label: "AI कैमरा, लाइव ट्रेडिंग और एजेंसी का उपयोग कैसे करें?",
+        prompt: "AuraOS में 24-फ़िल्टर AI कैमरा, Bybit V5 लाइव ट्रेडिंग और AI Agency कैसे चलाएं?",
+      },
+      {
+        category: "MCP",
+        label: "PAI Agent को PAI MCP से कैसे जोड़ें?",
+        prompt: "PAI Agent को mcp.axiomid.app गेटवे और आधिकारिक Pi Developers MCP से कैसे जोड़ें?",
+      },
+    ],
+  },
 };
 
 type LanguageContextValue = {
@@ -477,29 +799,36 @@ const LanguageContext = createContext<LanguageContextValue>({
   toggleLocale: () => {},
 });
 
+function isPaiLocale(value: string | null): value is PaiLocale {
+  return value === "en" || value === "ar" || value === "zh" || value === "hi";
+}
+
 function detectInitialLocale(): PaiLocale {
   if (typeof window === "undefined") {
     return "en";
   }
 
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "ar" || saved === "en") {
-      return saved;
-    }
     const queryLang = new URLSearchParams(window.location.search).get("lang");
-    if (queryLang === "ar" || queryLang === "en") {
+    if (isPaiLocale(queryLang)) {
       return queryLang;
     }
-    if (navigator.language?.toLowerCase().startsWith("ar")) {
-      return "ar";
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (isPaiLocale(saved)) {
+      return saved;
     }
+    const nav = navigator.language?.toLowerCase() ?? "";
+    if (nav.startsWith("ar")) return "ar";
+    if (nav.startsWith("zh")) return "zh";
+    if (nav.startsWith("hi")) return "hi";
   } catch {
     // Ignore storage access restrictions
   }
 
   return "en";
 }
+
+const LOCALE_ORDER: readonly PaiLocale[] = ["en", "ar", "zh", "hi"];
 
 export function LanguageProvider({ children }: { readonly children: ReactNode }) {
   const [locale, setLocaleState] = useState<PaiLocale>("en");
@@ -515,6 +844,23 @@ export function LanguageProvider({ children }: { readonly children: ReactNode })
     root.dir = locale === "ar" ? "rtl" : "ltr";
   }, [locale]);
 
+  useEffect(() => {
+    const handleAuraLang = (event: MessageEvent) => {
+      const data = event.data as { type?: string; lang?: string } | null;
+      if (data?.type === "AURA_LANG_CHANGE" && isPaiLocale(data.lang ?? null)) {
+        const next = data.lang as PaiLocale;
+        setLocaleState(next);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, next);
+        } catch {
+          // Ignore storage write errors
+        }
+      }
+    };
+    window.addEventListener("message", handleAuraLang);
+    return () => window.removeEventListener("message", handleAuraLang);
+  }, []);
+
   const setLocale = useCallback((next: PaiLocale) => {
     setLocaleState(next);
     try {
@@ -526,7 +872,7 @@ export function LanguageProvider({ children }: { readonly children: ReactNode })
 
   const toggleLocale = useCallback(() => {
     setLocaleState((current) => {
-      const next: PaiLocale = current === "ar" ? "en" : "ar";
+      const next = LOCALE_ORDER[(LOCALE_ORDER.indexOf(current) + 1) % LOCALE_ORDER.length];
       try {
         window.localStorage.setItem(STORAGE_KEY, next);
       } catch {
@@ -555,21 +901,40 @@ export function useI18n() {
 }
 
 export function LanguageToggle({ className }: { readonly className?: string }) {
-  const { locale, messages, toggleLocale } = useI18n();
+  const { locale, setLocale } = useI18n();
 
   return (
-    <button
-      aria-label={locale === "ar" ? "Switch language to English" : "التبديل إلى اللغة العربية"}
+    <div
+      aria-label="Language selector"
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-lg border border-border/80 bg-card/85 px-2.5 text-xs font-semibold text-foreground shadow-xs backdrop-blur transition-colors hover:border-sky-500/45 hover:bg-muted/70",
+        "inline-flex h-8 items-center gap-0.5 rounded-lg border border-border/80 bg-card/85 p-0.5 text-[11px] font-semibold text-foreground shadow-xs backdrop-blur",
         className,
       )}
       data-pai-lang-toggle
-      onClick={toggleLocale}
-      type="button"
+      role="group"
     >
-      <GlobeIcon className="size-3.5 text-sky-500" />
-      <span>{messages.switchLanguageLabel}</span>
-    </button>
+      <GlobeIcon className="mx-1 hidden size-3.5 text-sky-500 sm:inline" />
+      {PAI_LOCALES.map((item) => {
+        const active = locale === item.code;
+        return (
+          <button
+            aria-label={`Switch language to ${item.label}`}
+            aria-pressed={active}
+            className={cn(
+              "rounded-md px-1.5 py-1 transition-colors",
+              active
+                ? "bg-sky-500/18 text-sky-600 dark:text-sky-300"
+                : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+            )}
+            data-pai-lang-btn={item.code}
+            key={item.code}
+            onClick={() => setLocale(item.code)}
+            type="button"
+          >
+            {item.short}
+          </button>
+        );
+      })}
+    </div>
   );
 }
