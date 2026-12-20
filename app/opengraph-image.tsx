@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { PaiAgentMark } from "./_components/pai-agent-mark";
 
-export const alt = "PAI Agent — Sovereign AI for PAI Universe";
+export const alt = "PAI Agent — Sovereign AI Workspace | pai.axiomid.app";
 export const size = {
   width: 1200,
   height: 630,
@@ -15,45 +15,76 @@ export default function OpenGraphImage() {
         style={{
           alignItems: "center",
           background:
-            "radial-gradient(circle at top left, #0c2340 0%, #070b14 55%, #091826 100%)",
+            "radial-gradient(circle at 18% 18%, #0f2f54 0%, #070b14 54%, #062129 100%)",
           color: "#f8fafc",
           display: "flex",
           flexDirection: "column",
           height: "100%",
           justifyContent: "center",
-          gap: "28px",
-          padding: "64px",
+          gap: "24px",
+          padding: "56px 64px",
           width: "100%",
         }}
       >
-        <PaiAgentMark size={132} />
+        <PaiAgentMark size={128} />
         <div
           style={{
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: "14px",
+            gap: "12px",
             textAlign: "center",
           }}
         >
           <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-0.03em" }}>
             PAI Agent
           </div>
-          <div style={{ fontSize: 28, color: "#94a3b8", maxWidth: 820 }}>
-            Sovereign AI for PAI Universe, AxiomID &amp; Pi Network — Arabic &amp; English · Free · No login
+          <div style={{ fontSize: 28, color: "#cbd5e1", maxWidth: 860 }}>
+            Sovereign Multimodal AI Workspace for PAI Universe, AxiomID &amp; Pi Network
           </div>
           <div
             style={{
-              marginTop: 8,
-              borderRadius: 999,
-              border: "1px solid rgba(56,189,248,0.45)",
-              background: "rgba(56,189,248,0.14)",
-              color: "#7dd3fc",
-              fontSize: 22,
-              padding: "10px 26px",
+              display: "flex",
+              gap: "12px",
+              marginTop: 10,
             }}
           >
-            pai.axiomid.app
+            <div
+              style={{
+                borderRadius: 999,
+                border: "1px solid rgba(56,189,248,0.45)",
+                background: "rgba(56,189,248,0.14)",
+                color: "#7dd3fc",
+                fontSize: 20,
+                padding: "8px 20px",
+              }}
+            >
+              pai.axiomid.app
+            </div>
+            <div
+              style={{
+                borderRadius: 999,
+                border: "1px solid rgba(52,211,153,0.45)",
+                background: "rgba(16,185,129,0.14)",
+                color: "#6ee7b7",
+                fontSize: 20,
+                padding: "8px 20px",
+              }}
+            >
+              Gemini 2.5 Flash · Live
+            </div>
+            <div
+              style={{
+                borderRadius: 999,
+                border: "1px solid rgba(167,139,250,0.45)",
+                background: "rgba(139,92,246,0.14)",
+                color: "#ddd6fe",
+                fontSize: 20,
+                padding: "8px 20px",
+              }}
+            >
+              Arabic &amp; English · Free
+            </div>
           </div>
         </div>
       </div>
