@@ -27,6 +27,10 @@ import {
 import { AgentMessage } from "@/components/chat/message";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  buildUserContent,
+  type ChatAttachment,
+} from "@/lib/chat/attachments";
 import { getOpenChatTurnId, isChatTurnSettledEvent } from "@/lib/chat/events";
 import { getChatMessageLengthError } from "@/lib/chat/limits";
 import {
@@ -59,7 +63,11 @@ export type DraftHandlers = {
 
 export type AgentChatController = {
   readonly reset: () => void;
-  readonly sendMessage: (text: string, draftHandlers: DraftHandlers) => Promise<void>;
+  readonly sendMessage: (
+    text: string,
+    draftHandlers: DraftHandlers,
+    attachments?: readonly ChatAttachment[],
+  ) => Promise<void>;
   readonly stop: () => void;
 };
 
@@ -524,7 +532,11 @@ export function AgentChatSession({
   );
 
   const sendMessage = useCallback(
-    async (text: string, draftHandlers: DraftHandlers) => {
+    async (
+      text: string,
+      draftHandlers: DraftHandlers,
+      attachments: readonly ChatAttachment[] = [],
+    ) => {
       const message = text.trim();
 
       if (!message || isTurnBlocked || localPendingUserMessageRef.current) {
@@ -609,7 +621,8 @@ export function AgentChatSession({
       }
 
       try {
-        await agent.send(message);
+        const payload = buildUserContent(message, attachments);
+        await agent.send(payload);
       } catch (error) {
         turnTimingRef.current = null;
         failedSendRecoveryRef.current = null;

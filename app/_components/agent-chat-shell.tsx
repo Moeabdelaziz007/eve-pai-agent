@@ -20,6 +20,8 @@ import { ChatShellProvider, useChatShell } from "@/app/_components/chat-shell-co
 import { AuthDisplayLoggedOut } from "@/components/auth/auth-display";
 import { SignInModal } from "@/components/auth/sign-in-modal";
 import { ChatSidebar } from "@/components/chat/sidebar";
+import { ModelRoutePicker } from "@/components/chat/model-picker";
+import { ThemeToggle } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -170,6 +172,19 @@ export function AgentChatShell({
     [removeChat, setupStatusState.storageMode, startNewChat],
   );
 
+  const handleClearAllChats = useCallback(() => {
+    if (setupStatusState.storageMode !== "browser") {
+      return;
+    }
+    try {
+      window.localStorage.removeItem("eve-chat-template:chats");
+    } catch {
+      // Ignore storage access errors
+    }
+    setHistory([]);
+    startNewChat();
+  }, [setupStatusState.storageMode, startNewChat]);
+
   const loadMoreChats = useCallback(async () => {
     const cursor = cursorRef.current;
 
@@ -308,6 +323,7 @@ export function AgentChatShell({
       hasMoreChats={Boolean(nextCursor)}
       isLoadingChats={historyLoading}
       isLoadingMore={loadingMore}
+      onClearAllChats={handleClearAllChats}
       onDeleteChat={handleDeleteChat}
       onLoadMoreChats={loadMoreChats}
       onNavigate={handleSidebarNavigate}
@@ -332,7 +348,8 @@ export function AgentChatShell({
     />
   );
   const topRightActions = (
-    <div className="pointer-events-auto mt-1 flex min-w-0 items-center justify-end gap-1.5">
+    <div className="pointer-events-auto flex min-w-0 items-center justify-end gap-1.5">
+      <ThemeToggle ariaLabel={messages.toggleThemeLight} />
       <Suspense fallback={null}>
         <HomeRouteLanguageToggle />
         <ChatRouteShareButton />
@@ -349,40 +366,22 @@ export function AgentChatShell({
           data-desktop-sidebar
           className={cn(
             "hidden shrink-0 overflow-hidden transition-[width] duration-200 ease-in-out md:block",
-            desktopSidebarOpen ? "w-64" : "w-0",
+            desktopSidebarOpen ? "w-72" : "w-0",
           )}
         >
           {sidebar}
         </div>
 
         <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between px-2 py-2 md:px-3">
-            <div className="pointer-events-auto flex items-center gap-1">
-              <Button
-                aria-label={messages.openSidebar}
-                className="md:hidden"
-                onClick={() => setMobileSidebarOpen(true)}
-                size="icon-sm"
-                type="button"
-                variant="ghost"
-              >
-                <MenuIcon className="size-4" />
-              </Button>
-              {!desktopSidebarOpen ? (
-                <Button
-                  aria-label={messages.openSidebar}
-                  className="hidden md:inline-flex"
-                  onClick={() => setDesktopSidebarOpenPersisted(true)}
-                  size="icon-sm"
-                  type="button"
-                  variant="ghost"
-                >
-                  <PanelLeftIcon className="size-4" />
-                </Button>
-              ) : null}
-            </div>
-            {topRightActions}
-          </div>
+          <Suspense fallback={null}>
+            <HomeTopBar
+              desktopSidebarOpen={desktopSidebarOpen}
+              onOpenDesktopSidebar={() => setDesktopSidebarOpenPersisted(true)}
+              onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+              openSidebarLabel={messages.openSidebar}
+              rightActions={topRightActions}
+            />
+          </Suspense>
 
           {children}
         </main>
@@ -405,6 +404,7 @@ export function AgentChatShell({
               hasMoreChats={Boolean(nextCursor)}
               isLoadingChats={historyLoading}
               isLoadingMore={loadingMore}
+              onClearAllChats={handleClearAllChats}
               onCloseMobile={() => setMobileSidebarOpen(false)}
               onDeleteChat={handleDeleteChat}
               onLoadMoreChats={loadMoreChats}
@@ -458,6 +458,83 @@ function setSidebarDocumentHint(open: boolean) {
   } else {
     document.documentElement.dataset.eveChatSidebar = "closed";
   }
+}
+
+function HomeTopBar({
+  desktopSidebarOpen,
+  onOpenDesktopSidebar,
+  onOpenMobileSidebar,
+  openSidebarLabel,
+  rightActions,
+}: {
+  readonly desktopSidebarOpen: boolean;
+  readonly onOpenDesktopSidebar: () => void;
+  readonly onOpenMobileSidebar: () => void;
+  readonly openSidebarLabel: string;
+  readonly rightActions: ReactNode;
+}) {
+  const pathname = usePathname();
+  const isChatRoute = pathname.startsWith("/chat/");
+
+  if (isChatRoute) {
+    return (
+      <div className="pointer-events-none absolute start-2 top-3 z-30 flex items-center gap-1">
+        <Button
+          aria-label={openSidebarLabel}
+          className="pointer-events-auto md:hidden"
+          onClick={onOpenMobileSidebar}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          <MenuIcon className="size-4" />
+        </Button>
+        {!desktopSidebarOpen ? (
+          <Button
+            aria-label={openSidebarLabel}
+            className="pointer-events-auto hidden md:inline-flex"
+            onClick={onOpenDesktopSidebar}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <PanelLeftIcon className="size-4" />
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/88 px-3 backdrop-blur-md md:px-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <Button
+          aria-label={openSidebarLabel}
+          className="md:hidden"
+          onClick={onOpenMobileSidebar}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          <MenuIcon className="size-4" />
+        </Button>
+        {!desktopSidebarOpen ? (
+          <Button
+            aria-label={openSidebarLabel}
+            className="hidden md:inline-flex"
+            onClick={onOpenDesktopSidebar}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <PanelLeftIcon className="size-4" />
+          </Button>
+        ) : null}
+        <ModelRoutePicker />
+      </div>
+      {rightActions}
+    </header>
+  );
 }
 
 function HomeRouteLanguageToggle() {

@@ -16,9 +16,19 @@ import {
   type ChatRouteSyncDetail,
 } from "@/app/_components/agent-chat-events";
 import { useChatShell } from "@/app/_components/chat-shell-context";
-import { PaiAgentMark } from "@/app/_components/pai-agent-mark";
-import { ChatComposer } from "@/components/chat/composer";
+import {
+  ChatComposer,
+  type ComposerSubmitMeta,
+} from "@/components/chat/composer";
+import { ModelRoutePicker } from "@/components/chat/model-picker";
+import { ThemeToggle } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
+import {
+  consumePendingAttachments,
+  decoratePromptWithTaskContext,
+  transferPendingAttachments,
+  type ChatAttachment,
+} from "@/lib/chat/attachments";
 import { LanguageToggle, useI18n } from "@/lib/i18n";
 import {
   clearPendingChatMessage,
@@ -39,10 +49,11 @@ export function SessionChatPage({
   readonly chatId: string;
   readonly children: ReactNode;
 }) {
-  const { messages } = useI18n();
+  const { locale, messages } = useI18n();
   const { setActiveChatId, setupStatus, touchChat, viewer } = useChatShell();
   const [activeChat, setActiveChat] = useState<ActiveChat | null>(null);
   const [draft, setDraft] = useState("");
+  const [attachments, setAttachments] = useState<readonly ChatAttachment[]>([]);
   const [controllerReady, setControllerReady] = useState(false);
   const [controllerStatus, setControllerStatus] = useState(
     IDLE_AGENT_CHAT_CONTROLLER_STATUS,
@@ -116,6 +127,7 @@ export function SessionChatPage({
         }
 
         writePendingChatMessage(created.id, pendingMessage);
+        transferPendingAttachments(chatId, created.id);
         clearPendingChatMessage(chatId);
         touchChat(created);
         setActiveChatId(created.id);
@@ -284,14 +296,19 @@ export function SessionChatPage({
     }
 
     pendingConsumedRef.current = true;
+    const pendingAttachments = consumePendingAttachments(chatId);
 
-    void controller.sendMessage(pendingUserMessage, {
-      clearDraft: () => setDraft(""),
-      restoreDraft: (value) => {
-        setPendingUserMessage(null);
-        setDraft(value);
+    void controller.sendMessage(
+      pendingUserMessage,
+      {
+        clearDraft: () => setDraft(""),
+        restoreDraft: (value) => {
+          setPendingUserMessage(null);
+          setDraft(value);
+        },
       },
-    });
+      pendingAttachments,
+    );
   }, [
     chatId,
     controllerReady,
@@ -321,7 +338,7 @@ export function SessionChatPage({
     [],
   );
 
-  const handleComposerSubmit = useCallback(async (text: string) => {
+  const handleComposerSubmit = useCallback(async (text: string, meta?: ComposerSubmitMeta) => {
     if (isLoadingChat) {
       setClientError("Chat history is still loading.");
       return;
@@ -334,11 +351,32 @@ export function SessionChatPage({
       return;
     }
 
-    await controller.sendMessage(text, {
-      clearDraft: () => setDraft(""),
-      restoreDraft: setDraft,
-    });
-  }, [isLoadingChat]);
+    const submittedAttachments = meta?.attachments ?? attachments;
+    const message = meta
+      ? decoratePromptWithTaskContext(
+          text,
+          meta.taskMode,
+          meta.taskOptions,
+          submittedAttachments,
+          locale,
+        )
+      : text;
+
+    await controller.sendMessage(
+      message,
+      {
+        clearDraft: () => {
+          setDraft("");
+          setAttachments([]);
+        },
+        restoreDraft: (value) => {
+          setDraft(value);
+          setAttachments(submittedAttachments);
+        },
+      },
+      submittedAttachments,
+    );
+  }, [attachments, isLoadingChat, locale]);
 
   const handleComposerStop = useCallback(() => {
     controllerRef.current?.stop();
@@ -388,17 +426,14 @@ export function SessionChatPage({
         />
       ) : null}
 
-      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background/85 px-12 backdrop-blur-md md:px-4">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/88 ps-12 pe-3 backdrop-blur-md md:ps-12 md:pe-4">
         <div className="flex min-w-0 items-center gap-2">
-          <PaiAgentMark className="shrink-0" size={22} />
-          <span className="truncate text-sm font-semibold tracking-tight text-foreground">
-            {messages.brandName}
-          </span>
+          <ModelRoutePicker />
           <span
             className={
               controllerStatus.isBusy
-                ? "inline-flex items-center gap-1 rounded-full border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-sky-600 dark:text-sky-300"
-                : "inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-600 dark:text-emerald-300"
+                ? "hidden items-center gap-1 rounded-full border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-sky-600 sm:inline-flex dark:text-sky-300"
+                : "hidden items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-600 sm:inline-flex dark:text-emerald-300"
             }
           >
             <span
@@ -412,6 +447,7 @@ export function SessionChatPage({
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
+          <ThemeToggle ariaLabel={messages.toggleThemeLight} />
           <LanguageToggle />
           <Button
             aria-label={messages.newChat}
@@ -440,18 +476,19 @@ export function SessionChatPage({
         pendingUserMessage={pendingUserMessage}
       />
 
-      <div className="shrink-0 border-t border-border/50 bg-background/90 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:border-t-0 sm:bg-transparent sm:pt-0 sm:pb-5">
-        <div className="mx-auto w-full max-w-2xl px-3 sm:px-6">
+      <div className="shrink-0 bg-gradient-to-t from-background via-background/95 to-transparent px-3 pt-2 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div className="mx-auto w-full max-w-[820px]">
           <ChatComposer
+            attachments={attachments}
             disabled={composerDisabled}
             disabledReason={composerDisabledReason}
             footerStart={<ComposerFooterControls setupStatus={setupStatus} />}
             isBusy={controllerStatus.isBusy}
             isStopping={controllerStatus.isCancelling}
+            onAttachmentsChange={setAttachments}
             onChange={setDraft}
             onStop={handleComposerStop}
             onSubmit={handleComposerSubmit}
-            placeholder={messages.placeholder}
             value={draft}
           />
         </div>

@@ -3,15 +3,15 @@
 import {
   ArrowRightIcon,
   EllipsisIcon,
-  ExternalLinkIcon,
   MessageSquareIcon,
   PanelLeftIcon,
   PlusIcon,
+  SearchIcon,
   Trash2Icon,
   XIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PaiAgentMark } from "@/app/_components/pai-agent-mark";
 import {
   AuthDisplayLoggedIn,
@@ -34,8 +34,8 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const activeRowClass = "bg-sky-500/12 text-foreground ring-1 ring-inset ring-sky-500/25 hover:bg-sky-500/16";
-const inactiveRowClass = "text-muted-foreground hover:bg-muted/60 hover:text-foreground";
+const activeRowClass = "bg-accent text-foreground ring-1 ring-inset ring-primary/25";
+const inactiveRowClass = "text-muted-foreground hover:bg-muted/70 hover:text-foreground";
 
 export function ChatSidebar({
   activeChatId,
@@ -44,6 +44,7 @@ export function ChatSidebar({
   hasMoreChats = false,
   isLoadingChats = false,
   isLoadingMore = false,
+  onClearAllChats,
   onCloseMobile,
   onDeleteChat,
   onLoadMoreChats,
@@ -60,6 +61,7 @@ export function ChatSidebar({
   readonly hasMoreChats?: boolean;
   readonly isLoadingChats?: boolean;
   readonly isLoadingMore?: boolean;
+  readonly onClearAllChats?: () => void;
   readonly onCloseMobile?: () => void;
   readonly onDeleteChat: (chatId: string) => void | Promise<void>;
   readonly onLoadMoreChats?: () => void | Promise<void>;
@@ -71,9 +73,16 @@ export function ChatSidebar({
   readonly viewer: Viewer | null;
 }) {
   const { messages } = useI18n();
+  const [query, setQuery] = useState("");
   const authDisabled = !setupStatus.appReady;
   const newSessionActive = activeChatId === null;
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  const filteredChats = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return chats;
+    return chats.filter((chat) => chat.title.toLowerCase().includes(q));
+  }, [chats, query]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -99,61 +108,62 @@ export function ChatSidebar({
   return (
     <aside
       className={cn(
-        "flex h-full w-64 shrink-0 flex-col border-e border-border bg-card/80 backdrop-blur-xl",
+        "flex h-full w-72 shrink-0 flex-col border-e border-border bg-card",
         className,
       )}
     >
-      <div className="flex flex-col gap-2 px-3 pt-3 pb-2">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            aria-label={messages.brandName}
-            className="flex min-w-0 items-center gap-2.5 rounded-xl px-1.5 py-1 text-start transition-colors hover:bg-muted/60"
-            onClick={() => {
-              onNewChat();
-              onNavigate?.(null);
-            }}
-            type="button"
-          >
-            <PaiAgentMark className="shrink-0 shadow-sm" size={28} />
-            <div className="min-w-0">
-              <div className="truncate text-sm font-semibold tracking-tight text-foreground">
-                {messages.brandName}
-              </div>
-              <div className="truncate font-mono text-[10px] text-muted-foreground">
-                pai.axiomid.app
-              </div>
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3">
+        <button
+          aria-label={messages.brandName}
+          className="flex min-w-0 items-center gap-2.5 rounded-xl px-1 py-0.5 text-start transition-colors hover:bg-muted/60"
+          onClick={() => {
+            onNewChat();
+            onNavigate?.(null);
+          }}
+          type="button"
+        >
+          <PaiAgentMark className="shrink-0 shadow-sm" size={30} />
+          <div className="min-w-0 leading-tight">
+            <div className="truncate text-sm font-bold tracking-tight text-foreground">
+              {messages.brandName}
             </div>
-          </button>
-          {onToggleSidebar ? (
-            <Button
-              aria-label={messages.closeSidebar}
-              className="text-muted-foreground hover:text-foreground"
-              onClick={onToggleSidebar}
-              size="icon-sm"
-              type="button"
-              variant="ghost"
-            >
-              <PanelLeftIcon className="size-4" />
-            </Button>
-          ) : onCloseMobile ? (
-            <Button
-              aria-label={messages.closeSidebar}
-              className="text-muted-foreground hover:text-foreground"
-              onClick={onCloseMobile}
-              size="icon-sm"
-              type="button"
-              variant="ghost"
-            >
-              <XIcon className="size-4" />
-            </Button>
-          ) : null}
-        </div>
+            <div className="truncate text-[11px] text-muted-foreground">
+              {messages.workspaceSub}
+            </div>
+          </div>
+        </button>
+        {onToggleSidebar ? (
+          <Button
+            aria-label={messages.closeSidebar}
+            className="text-muted-foreground hover:text-foreground"
+            onClick={onToggleSidebar}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <PanelLeftIcon className="size-4" />
+          </Button>
+        ) : onCloseMobile ? (
+          <Button
+            aria-label={messages.closeSidebar}
+            className="text-muted-foreground hover:text-foreground"
+            onClick={onCloseMobile}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <XIcon className="size-4" />
+          </Button>
+        ) : null}
+      </div>
+
+      <div className="space-y-2 px-3 pt-3 pb-2">
         <button
           className={cn(
-            "flex h-9 items-center gap-2 rounded-xl border border-border/80 px-3 text-start text-sm font-medium transition-colors",
+            "flex h-10 w-full items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition-all",
             newSessionActive
-              ? "bg-gradient-to-r from-sky-500/15 to-indigo-500/15 text-foreground border-sky-500/35"
-              : "bg-background/60 text-foreground hover:bg-muted/70",
+              ? "border-primary/35 bg-gradient-to-r from-primary/14 to-emerald-500/10 text-primary"
+              : "border-primary/25 bg-primary/8 text-primary hover:bg-primary/14",
           )}
           onClick={() => {
             onNewChat();
@@ -161,18 +171,32 @@ export function ChatSidebar({
           }}
           type="button"
         >
-          <PlusIcon className="size-4 text-sky-500" />
+          <PlusIcon className="size-4" />
           <span>{messages.newChat}</span>
         </button>
+
+        <div className="relative flex items-center">
+          <SearchIcon className="pointer-events-none absolute start-2.5 size-3.5 text-muted-foreground" />
+          <input
+            aria-label={messages.searchChats}
+            className="h-9 w-full rounded-xl border border-border bg-[var(--surface-soft)] ps-8 pe-3 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={messages.searchChats}
+            type="search"
+            value={query}
+          />
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2.5 py-2">
-        {chats.length ? (
-          <div className="space-y-0.5">
-            <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
-              {messages.recentChats}
-            </p>
-            {chats.map((chat) => {
+      <div className="flex items-center justify-between px-4 pt-1 pb-1.5 text-[11px] font-semibold text-muted-foreground">
+        <span>{messages.recentChats}</span>
+        <span className="font-mono">{chats.length}</span>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-2.5 pb-3">
+        {filteredChats.length ? (
+          <div className="space-y-1">
+            {filteredChats.map((chat) => {
               const active = activeChatId === chat.id;
 
               return (
@@ -184,12 +208,14 @@ export function ChatSidebar({
                   key={chat.id}
                 >
                   <Link
-                    className="flex h-9 min-w-0 items-center gap-2 ps-2.5 pe-8 text-sm"
+                    className="flex h-10 min-w-0 items-center gap-2 ps-2.5 pe-8 text-xs font-medium"
                     href={`/chat/${chat.id}`}
                     onClick={() => onNavigate?.(chat.id)}
                   >
                     <MessageSquareIcon className="size-3.5 shrink-0 opacity-60" />
-                    <span className="block truncate" dir="auto">{chat.title}</span>
+                    <span className="block truncate" dir="auto">
+                      {chat.title}
+                    </span>
                     <span className="sr-only">Updated {formatHistoryTime(chat.updatedAt)}</span>
                   </Link>
                   <DropdownMenu>
@@ -222,11 +248,12 @@ export function ChatSidebar({
             })}
           </div>
         ) : !isLoadingChats ? (
-          <p className="px-2.5 py-3 text-xs text-muted-foreground/70">
-            {messages.privateHistoryNote}
+          <p className="px-2.5 py-4 text-center text-xs text-muted-foreground">
+            {query.trim() ? messages.noSearchResults : messages.privateHistoryNote}
           </p>
         ) : null}
-        {hasMoreChats ? (
+
+        {hasMoreChats && !query.trim() ? (
           <div ref={sentinelRef} className="px-2 py-2">
             {isLoadingMore ? (
               <p className="text-xs text-muted-foreground">{messages.loadingMore}</p>
@@ -243,27 +270,51 @@ export function ChatSidebar({
         ) : null}
       </div>
 
-      <div className="space-y-2 border-t border-border px-2.5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <a
-          className="flex h-8 items-center justify-between rounded-lg border border-border/60 bg-background/50 px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-          href="https://www.axiomid.app"
-          rel="noreferrer"
-          target="_blank"
-        >
-          <span>{messages.openAuraOs}</span>
-          <ExternalLinkIcon className="size-3.5" />
-        </a>
+      <div className="space-y-2 border-t border-border bg-[var(--surface-soft)] px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {viewer ||
         setupStatus.authMode === "open" ||
         setupStatus.authMode === "local-dev" ? (
-          <UserMenu
-            authMode={setupStatus.authMode}
-            viewer={viewer ?? OPEN_GUEST_VIEWER}
-          />
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-2.5 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="size-2 shrink-0 rounded-full bg-emerald-500 ring-3 ring-emerald-500/20" />
+              <div className="min-w-0">
+                <span className="block truncate text-[11.5px] font-semibold text-foreground">
+                  {setupStatus.authMode === "open"
+                    ? messages.pioneerName
+                    : viewer?.name ?? messages.localDev}
+                </span>
+                <span className="block truncate text-[10px] text-muted-foreground">
+                  {setupStatus.authMode === "open"
+                    ? messages.noLoginStorage
+                    : messages.browserStorage}
+                </span>
+              </div>
+            </div>
+            {setupStatus.storageMode === "browser" && onClearAllChats && chats.length > 0 ? (
+              <button
+                aria-label={messages.clearAllChats}
+                className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/12 hover:text-destructive"
+                onClick={() => {
+                  if (window.confirm(messages.clearAllConfirm)) {
+                    onClearAllChats();
+                  }
+                }}
+                title={messages.clearAllChats}
+                type="button"
+              >
+                <Trash2Icon className="size-3.5" />
+              </button>
+            ) : (
+              <UserMenu
+                authMode={setupStatus.authMode}
+                viewer={viewer ?? OPEN_GUEST_VIEWER}
+              />
+            )}
+          </div>
         ) : isLoadingChats ? (
           <>
             <AuthDisplayLoggedIn>
-              <div className="h-8 rounded-md bg-muted/25" />
+              <div className="h-9 rounded-xl bg-muted/40" />
             </AuthDisplayLoggedIn>
             <AuthDisplayLoggedOut>
               <SidebarSignInButton
@@ -280,6 +331,21 @@ export function ChatSidebar({
             onSignIn={onSignIn}
           />
         )}
+
+        <div className="flex flex-wrap gap-x-2.5 gap-y-1 px-0.5 text-[11px] text-muted-foreground">
+          <a className="transition-colors hover:text-primary" href="https://www.axiomid.app" rel="noreferrer" target="_blank">
+            {messages.footerAxiomId}
+          </a>
+          <a className="transition-colors hover:text-primary" href="https://camera.axiomid.app" rel="noreferrer" target="_blank">
+            {messages.footerAiCamera}
+          </a>
+          <a className="transition-colors hover:text-primary" href="https://mcp.axiomid.app" rel="noreferrer" target="_blank">
+            {messages.footerPaiMcp}
+          </a>
+          <a className="transition-colors hover:text-primary" href="https://piverify.axiomid.app" rel="noreferrer" target="_blank">
+            {messages.footerPiVerify}
+          </a>
+        </div>
       </div>
     </aside>
   );
