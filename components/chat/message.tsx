@@ -26,7 +26,7 @@ import { Markdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
-import { useI18n } from "@/lib/i18n";
+import { getSpeechLocale, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type AgentInputResponse = {
@@ -83,7 +83,7 @@ export function AgentMessage({
     }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(plainAssistantText);
-    utter.lang = locale === "ar" ? "ar-SA" : "en-US";
+    utter.lang = getSpeechLocale(locale);
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);
     setSpeaking(true);

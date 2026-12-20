@@ -42,7 +42,7 @@ import {
   type TaskOptions,
 } from "@/lib/chat/attachments";
 import { getChatMessageLength, MAX_CHAT_MESSAGE_CHARS } from "@/lib/chat/limits";
-import { useI18n } from "@/lib/i18n";
+import { getSpeechLocale, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type ComposerSubmitMeta = {
@@ -299,7 +299,7 @@ export function ChatComposer({
     const recognition = new Ctor() as DictationRecognitionLike;
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = locale === "ar" ? "ar-SA" : "en-US";
+    recognition.lang = getSpeechLocale(locale);
 
     recognition.onresult = (event) => {
       let combined = "";

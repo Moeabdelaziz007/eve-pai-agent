@@ -2,7 +2,7 @@
 
 import { MicIcon, MicOffIcon, SendIcon, Volume2Icon, VolumeXIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useI18n } from "@/lib/i18n";
+import { getSpeechLocale, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type SpeechRecognitionLike = {
@@ -92,7 +92,7 @@ export function VoiceModeModal({
     const recognition = new Ctor();
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = locale === "ar" ? "ar-SA" : "en-US";
+    recognition.lang = getSpeechLocale(locale);
 
     recognition.onresult = (event) => {
       let combined = "";
@@ -278,7 +278,7 @@ export function VoiceModeModal({
 
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = locale === "ar" ? "ar-SA" : "en-US";
+    utter.lang = getSpeechLocale(locale);
     utter.rate = rate;
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);

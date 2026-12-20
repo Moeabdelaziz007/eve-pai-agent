@@ -136,12 +136,14 @@ export function buildUserContent(
   return parts;
 }
 
+import type { PaiLocale } from "@/lib/i18n";
+
 export function decoratePromptWithTaskContext(
   rawText: string,
   taskMode: TaskMode,
   options: TaskOptions,
   attachments: readonly ChatAttachment[],
-  locale: "en" | "ar",
+  locale: PaiLocale,
 ): string {
   const trimmed = rawText.trim();
   const extraFiles = attachments
@@ -151,26 +153,54 @@ export function decoratePromptWithTaskContext(
   const tags: string[] = [];
 
   if (taskMode === "text" && options.textDepth === "deep") {
-    tags.push(locale === "ar" ? "[عمق الإجابة: تحليل عميق ومفصّل]" : "[Response depth: deep analysis]");
+    tags.push(
+      locale === "ar"
+        ? "[عمق الإجابة: تحليل عميق ومفصّل]"
+        : locale === "zh"
+          ? "[回答深度：深度详细分析]"
+          : locale === "hi"
+            ? "[उत्तर गहराई: विस्तृत विश्लेषण]"
+            : "[Response depth: deep analysis]",
+    );
   } else if (taskMode === "text" && options.textDepth === "fast") {
-    tags.push(locale === "ar" ? "[عمق الإجابة: موجز وسريع]" : "[Response depth: concise & fast]");
+    tags.push(
+      locale === "ar"
+        ? "[عمق الإجابة: موجز وسريع]"
+        : locale === "zh"
+          ? "[回答深度：简洁快速]"
+          : locale === "hi"
+            ? "[उत्तर गहराई: संक्षिप्त और तेज़]"
+            : "[Response depth: concise & fast]",
+    );
   } else if (taskMode === "image") {
     tags.push(
       locale === "ar"
         ? `[وضع الصور · الأبعاد: ${options.imageRatio} · الأسلوب: ${options.imageStyle} — ملاحظة: التوليد السحابي للصور قيد الربط، ساعد المستخدم بوصف بصري احترافي/Prompt أو تحليل الصورة المرفقة]`
-        : `[Image mode · Ratio: ${options.imageRatio} · Style: ${options.imageStyle} — note: server-side image generation is planned; provide a rich prompt/art direction or analyze attached images]`,
+        : locale === "zh"
+          ? `[图像模式 · 比例: ${options.imageRatio} · 风格: ${options.imageStyle} — 提示：服务端生图规划中，请提供专业提示词或分析附加图片]`
+          : locale === "hi"
+            ? `[इमेज मोड · अनुपात: ${options.imageRatio} · शैली: ${options.imageStyle} — नोट: सर्वर इमेज जनरेशन योजना में है; रिच प्रॉम्प्ट दें या संलग्न इमेज का विश्लेषण करें]`
+            : `[Image mode · Ratio: ${options.imageRatio} · Style: ${options.imageStyle} — note: server-side image generation is planned; provide a rich prompt/art direction or analyze attached images]`,
     );
   } else if (taskMode === "audio") {
     tags.push(
       locale === "ar"
         ? `[وضع الصوت · النبرة: ${options.audioTone}]`
-        : `[Audio mode · Tone: ${options.audioTone}]`,
+        : locale === "zh"
+          ? `[语音模式 · 语气: ${options.audioTone}]`
+          : locale === "hi"
+            ? `[ऑडियो मोड · टोन: ${options.audioTone}]`
+            : `[Audio mode · Tone: ${options.audioTone}]`,
     );
   } else if (taskMode === "video") {
     tags.push(
       locale === "ar"
         ? `[وضع الفيديو · المدة: ${options.videoDuration} · الحركة: ${options.videoMotion} — ملاحظة: توليد الفيديو السحابي قيد الربط، قدّم للمستخدم سيناريو/Storyboard أو تحليل واضح]`
-        : `[Video mode · Duration: ${options.videoDuration} · Motion: ${options.videoMotion} — note: server-side video generation is planned; provide a concise storyboard/script or guidance]`,
+        : locale === "zh"
+          ? `[视频模式 · 时长: ${options.videoDuration} · 运镜: ${options.videoMotion} — 提示：服务端视频生成规划中，请提供分镜脚本或清晰指导]`
+          : locale === "hi"
+            ? `[वीडियो मोड · अवधि: ${options.videoDuration} · गति: ${options.videoMotion} — नोट: सर्वर वीडियो जनरेशन योजना में है; स्टोरीबोर्ड या स्क्रिप्ट दें]`
+            : `[Video mode · Duration: ${options.videoDuration} · Motion: ${options.videoMotion} — note: server-side video generation is planned; provide a concise storyboard/script or guidance]`,
     );
   }
 
@@ -178,7 +208,11 @@ export function decoratePromptWithTaskContext(
     tags.push(
       locale === "ar"
         ? `[مرفقات: ${extraFiles.join("، ")}]`
-        : `[Attachments: ${extraFiles.join(", ")}]`,
+        : locale === "zh"
+          ? `[附件: ${extraFiles.join("、")}]`
+          : locale === "hi"
+            ? `[संलग्नक: ${extraFiles.join(", ")}]`
+            : `[Attachments: ${extraFiles.join(", ")}]`,
     );
   }
 
