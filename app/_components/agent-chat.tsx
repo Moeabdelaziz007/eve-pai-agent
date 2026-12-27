@@ -31,6 +31,8 @@ import {
   buildUserContent,
   type ChatAttachment,
 } from "@/lib/chat/attachments";
+import { buildPaiTextModelClientContext } from "@/lib/pai-models";
+import { getPaiTextModelRoute } from "@/lib/chat/text-model-route";
 import { getOpenChatTurnId, isChatTurnSettledEvent } from "@/lib/chat/events";
 import { getChatMessageLengthError } from "@/lib/chat/limits";
 import {
@@ -622,7 +624,9 @@ export function AgentChatSession({
 
       try {
         const payload = buildUserContent(message, attachments);
-        await agent.send(payload);
+        await agent.send(payload, {
+          clientContext: buildPaiTextModelClientContext(getPaiTextModelRoute()),
+        });
       } catch (error) {
         turnTimingRef.current = null;
         failedSendRecoveryRef.current = null;

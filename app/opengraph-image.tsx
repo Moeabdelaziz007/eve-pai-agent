@@ -71,7 +71,7 @@ export default function OpenGraphImage() {
                 padding: "8px 20px",
               }}
             >
-              Gemini 2.5 Flash · Live
+              DeepSeek V4.1 Flash · Live
             </div>
             <div
               style={{

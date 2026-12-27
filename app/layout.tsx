@@ -11,7 +11,7 @@ import "./globals.css";
 
 const title = "PAI Agent — PAI Universe Sovereign AI | وكيل PAI";
 const description =
-  "Sovereign bilingual (AR/EN) AI Agent workspace for PAI Universe, AxiomID, and Pi Network on pai.axiomid.app — live Gemini 2.5 Flash streaming, vision upload, live voice mode, fast, free, no login required.";
+  "Sovereign multilingual (EN/AR/ZH/HI) AI Agent workspace for PAI Universe, AxiomID, and Pi Network on pai.axiomid.app — live DeepSeek V4.1 Flash streaming, vision upload, live voice mode, fast, free, no login required.";
 
 function resolveMetadataBase() {
   const configuredUrl =
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     "AxiomID",
     "AuraOS",
     "Pi Network",
-    "Gemini 2.5 Flash",
+    "DeepSeek V4.1 Flash",
     "Arabic AI",
     "Sovereign AI",
     "وكيل PAI",
