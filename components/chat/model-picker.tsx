@@ -1,35 +1,38 @@
 "use client";
 
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import type { ModelRouteId } from "@/lib/chat/attachments";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  DEFAULT_TEXT_MODEL_ROUTE,
+  isPaiTextModelRouteId,
+  type PaiModelRouteId,
+} from "@/lib/pai-models";
+import {
+  getPaiTextModelRoute,
+  setPaiTextModelRoute,
+  subscribePaiTextModelRoute,
+} from "@/lib/chat/text-model-route";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type RouteOption = {
   readonly badge: string;
   readonly desc: string;
-  readonly id: ModelRouteId;
+  readonly id: PaiModelRouteId;
   readonly live: boolean;
   readonly name: string;
   readonly tone: "live" | "soon";
 };
 
-export function ModelRoutePicker({
-  onChange,
-  value = "auto",
-}: {
-  readonly onChange?: (next: ModelRouteId) => void;
-  readonly value?: ModelRouteId;
-}) {
+export function ModelRoutePicker() {
   const { messages } = useI18n();
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<ModelRouteId>(value);
+  const selected = useSyncExternalStore(
+    subscribePaiTextModelRoute,
+    getPaiTextModelRoute,
+    () => DEFAULT_TEXT_MODEL_ROUTE,
+  );
   const wrapRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setSelected(value);
-  }, [value]);
 
   useEffect(() => {
     if (!open) return;
@@ -59,20 +62,12 @@ export function ModelRoutePicker({
       live: true,
     },
     {
-      id: "gemini-cloud",
-      name: messages.modelGeminiName,
-      desc: messages.modelGeminiDesc,
+      id: "deepseek-v4.1-flash",
+      name: messages.modelDeepSeekName,
+      desc: messages.modelDeepSeekDesc,
       badge: messages.liveBadge,
       tone: "live",
       live: true,
-    },
-    {
-      id: "webllm-local",
-      name: messages.modelWebLlmName,
-      desc: messages.modelWebLlmDesc,
-      badge: messages.routeLocalGpu,
-      tone: "soon",
-      live: false,
     },
     {
       id: "image-gen",
@@ -132,7 +127,7 @@ export function ModelRoutePicker({
             </div>
             <div className="space-y-1">
               {options.map((opt) => {
-                const isSelected = opt.id === selected;
+                const isSelected = opt.live && opt.id === selected;
                 return (
                   <button
                     aria-selected={isSelected}
@@ -145,9 +140,8 @@ export function ModelRoutePicker({
                     )}
                     key={opt.id}
                     onClick={() => {
-                      if (opt.live) {
-                        setSelected(opt.id);
-                        onChange?.(opt.id);
+                      if (opt.live && isPaiTextModelRouteId(opt.id)) {
+                        setPaiTextModelRoute(opt.id);
                       }
                       setOpen(false);
                     }}

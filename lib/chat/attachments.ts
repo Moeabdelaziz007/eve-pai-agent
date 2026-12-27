@@ -2,8 +2,6 @@ import type { UserContent } from "ai";
 
 export type TaskMode = "text" | "image" | "audio" | "video";
 
-export type ModelRouteId = "auto" | "gemini-cloud" | "webllm-local" | "image-gen" | "video-gen";
-
 export type TaskOptions = {
   readonly textDepth: "fast" | "balanced" | "deep";
   readonly imageRatio: "1:1" | "16:9" | "9:16";
